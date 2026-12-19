@@ -4,156 +4,513 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Case Novara">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
 <title>Case Novara</title>
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <style>
-  :root { --ink:#1b1f1c; --muted:#5d665f; --line:#e3e7e3; --bg:#f6f7f5; --card:#fff; --accent:#14532d; --new:#b45309; --ok:#15803d; --warn:#b91c1c; }
-  @media (prefers-color-scheme: dark) { :root { --ink:#e8ece8; --muted:#9aa49c; --line:#2b312d; --bg:#111412; --card:#1a1f1c; --accent:#4ade80; --new:#fbbf24; --ok:#4ade80; --warn:#f87171; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); padding-bottom: env(safe-area-inset-bottom); }
-  header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
-  h1 { font-size:20px; margin:0; }
-  .sub { color:var(--muted); font-size:13px; }
-  .bar { display:flex; gap:8px; margin-top:8px; overflow-x:auto; }
+  :root { --ink:#17201b; --muted:#5f6b64; --line:#e2e7e4; --bg:#f4f6f5; --card:#fff; --accent:#0f6b45; --accent-ink:#fff; --soft:#e7f2ec; --new:#b4530a; --ok:#137a42; --bad:#b42318; --shadow:0 1px 2px rgba(0,0,0,.06); }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e6ece8; --muted:#97a39c; --line:#28302c; --bg:#0d100f; --card:#161b18; --accent:#4cc38a; --accent-ink:#06140d; --soft:#16261d; --new:#f5a524; --ok:#4cc38a; --bad:#f97066; --shadow:none; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
   button, select, input { font:inherit; color:inherit; }
-  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; white-space:nowrap; }
-  .chip.on { background:var(--accent); border-color:var(--accent); color:var(--bg); }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:12px 16px; padding:12px 14px; display:grid; gap:10px; }
-  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .row label { color:var(--muted); font-size:13px; min-width:64px; }
-  .row input[type=number], .row input[type=text] { width:110px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
-  .row input[type=text] { flex:1; min-width:160px; }
-  .alert { margin:12px 16px; padding:10px 14px; border-radius:12px; border:1px solid var(--warn); color:var(--warn); font-size:14px; }
-  main { padding: 0 16px 24px; display:grid; gap:12px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:grid; grid-template-columns: 112px 1fr; text-decoration:none; color:inherit; }
-  .card.off { opacity:.5; }
-  .card img, .card .noimg { width:112px; height:100%; min-height:112px; object-fit:cover; background:var(--line); }
-  .body { padding:10px 12px; display:grid; gap:3px; min-width:0; }
-  .price { font-size:18px; font-weight:700; }
-  .was { color:var(--muted); text-decoration:line-through; font-weight:400; font-size:13px; margin-left:6px; }
-  .t { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .meta { color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:2px; }
-  .tag { font-size:12px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
-  .tag.new { border-color:var(--new); color:var(--new); font-weight:600; }
-  .tag.good { border-color:var(--ok); color:var(--ok); }
-  .tag.bad { border-color:var(--warn); color:var(--warn); }
-  .empty { text-align:center; color:var(--muted); padding:40px 0; }
-  footer { color:var(--muted); font-size:12px; padding: 0 16px 24px; }
+  button { cursor:pointer; }
+  .wrap { max-width:760px; margin:0 auto; padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+
+  /* Barra superiore */
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  .search { display:flex; gap:8px; align-items:center; }
+  .search input { flex:1; min-width:0; border:1px solid var(--line); background:var(--bg); border-radius:12px; padding:10px 12px; }
+  .btn { border:1px solid var(--line); background:var(--card); border-radius:12px; padding:9px 12px; white-space:nowrap; display:inline-flex; gap:6px; align-items:center; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .btn .n { background:var(--accent); color:var(--accent-ink); border-radius:999px; font-size:12px; padding:0 7px; font-weight:700; }
+  .row2 { display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; }
+  .count { color:var(--muted); font-size:13px; }
+  .sort { border:none; background:transparent; color:var(--accent); font-weight:600; text-align:right; }
+  .chips { display:flex; gap:6px; overflow-x:auto; margin-top:8px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:5px 10px; white-space:nowrap; font-size:13px; display:inline-flex; gap:6px; align-items:center; }
+  .chip.on { background:var(--soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .chip .x { opacity:.7; font-weight:700; }
+
+  .alert { margin:12px 16px 0; padding:10px 12px; border-radius:12px; border:1px solid var(--bad); color:var(--bad); font-size:14px; }
+
+  /* Schede immobili */
+  main { padding:12px 16px; display:grid; gap:14px; }
+  @media (min-width:700px) { main { grid-template-columns:1fr 1fr; } }
+  .card { background:var(--card); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); text-decoration:none; color:inherit; display:block; }
+  .card.off { opacity:.55; }
+  .ph { position:relative; aspect-ratio: 16/10; background:var(--line); }
+  .ph img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ph .noimg { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); font-size:13px; }
+  .badges { position:absolute; left:10px; top:10px; display:flex; gap:6px; }
+  .badge { background:rgba(255,255,255,.92); color:#17201b; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; }
+  .badge.new { background:var(--new); color:#fff; }
+  .badge.drop { background:var(--ok); color:#fff; }
+  .info { padding:12px 14px 14px; display:grid; gap:4px; }
+  .price { font-size:20px; font-weight:800; letter-spacing:-.01em; }
+  .was { color:var(--muted); text-decoration:line-through; font-weight:500; font-size:14px; margin-left:8px; }
+  .feat { display:flex; gap:12px; color:var(--ink); font-size:14px; flex-wrap:wrap; }
+  .feat b { font-weight:700; }
+  .where { color:var(--muted); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:999px; background:var(--bg); color:var(--muted); }
+  .tag.good { color:var(--ok); background:var(--soft); }
+  .tag.bad { color:var(--bad); }
+  .agency { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:8px; margin-top:2px; }
+  .empty { text-align:center; color:var(--muted); padding:48px 16px; grid-column:1/-1; }
+  .more { grid-column:1/-1; }
+
+  /* Pannello filtri a tutto schermo */
+  .sheet { position:fixed; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; }
+  .sheet-head { display:flex; align-items:center; justify-content:space-between; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; background:var(--card); border-bottom:1px solid var(--line); }
+  .sheet-head h2 { font-size:17px; margin:0; }
+  .link { background:none; border:none; color:var(--accent); font-weight:600; padding:6px 0; }
+  .sheet-body { flex:1; overflow-y:auto; padding:8px 16px 24px; max-width:760px; width:100%; margin:0 auto; }
+  .sec { padding:14px 0; border-bottom:1px solid var(--line); }
+  .sec h3 { font-size:14px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; }
+  .opt { border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 12px; }
+  .opt.on { border-color:var(--accent); background:var(--soft); color:var(--accent); font-weight:600; }
+  .range { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .range select { width:100%; border:1px solid var(--line); background:var(--card); border-radius:10px; padding:10px; }
+  .range label { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
+  .toggle { display:flex; justify-content:space-between; align-items:center; padding:6px 0; }
+  .sw { width:46px; height:28px; border-radius:999px; border:none; background:var(--line); position:relative; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+  .sw.on { background:var(--accent); }
+  .sw.on::after { left:21px; }
+  .sheet-foot { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line); display:flex; gap:10px; }
+  .sheet-foot .btn { flex:1; justify-content:center; padding:13px; }
+
+  /* Ricerche salvate e stato */
+  .page { padding:16px; display:grid; gap:12px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .box h3 { margin:0 0 4px; font-size:16px; }
+  .box p { margin:4px 0; color:var(--muted); font-size:14px; }
+  .box .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .src { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .src:last-child { border-bottom:none; }
+  .ok { color:var(--ok); } .ko { color:var(--bad); }
+  pre { background:var(--bg); border-radius:10px; padding:10px; overflow-x:auto; font-size:12px; }
+
+  /* Barra in basso */
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--card); border-top:1px solid var(--line); display:flex; justify-content:space-around; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
+  nav button { background:none; border:none; color:var(--muted); display:grid; justify-items:center; gap:2px; font-size:11px; padding:4px 16px; }
+  nav button.on { color:var(--accent); font-weight:700; }
+  nav svg { width:22px; height:22px; }
+  .toast { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 14px; border-radius:12px; font-size:14px; z-index:30; }
 </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <h1>Case Novara</h1>
-    <div class="sub">{{ shown.length }} case · aggiornato {{ ago(data.updatedAt) }}</div>
-    <div class="bar">
-      <button class="chip" :class="{on: f.soloFiltro}" @click="f.soloFiltro = !f.soloFiltro">Il mio filtro</button>
-      <button class="chip" :class="{on: f.soloNuove}" @click="f.soloNuove = !f.soloNuove">Nuove 48h</button>
-      <button class="chip" :class="{on: showPanel}" @click="showPanel = !showPanel">Filtri</button>
-      <select class="chip" v-model="f.ordine">
-        <option value="nuove">Più recenti</option>
-        <option value="prezzo">Prezzo ↑</option>
-        <option value="mq">€/m² ↑</option>
-      </select>
-    </div>
-  </header>
+<div id="app" class="wrap">
 
-  <div class="alert" v-for="(h, name) in broken" :key="name">⚠️ Il lettore <b>{{ name }}</b> non funziona da {{ ago(h.since) }}: {{ h.problem }}</div>
+  <!-- ===================== CERCA ===================== -->
+  <template v-if="tab === 'cerca'">
+    <header>
+      <div class="search">
+        <input v-model.trim="f.testo" type="search" placeholder="Zona, via o parola (es. Bicocca, terrazzo)" aria-label="Cerca">
+        <button class="btn" @click="openFilters" aria-label="Filtri">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Filtri <span class="n" v-if="activeChips.length">{{ activeChips.length }}</span>
+        </button>
+      </div>
+      <div class="row2">
+        <span class="count">{{ results.length }} {{ results.length === 1 ? 'casa' : 'case' }} · agg. {{ ago(data.updatedAt) }}</span>
+        <select class="sort" v-model="f.ordine" aria-label="Ordina">
+          <option value="recenti">Più recenti</option>
+          <option value="prezzo_asc">Prezzo crescente</option>
+          <option value="prezzo_desc">Prezzo decrescente</option>
+          <option value="mq_desc">Superficie maggiore</option>
+          <option value="eurmq">€/m² più basso</option>
+        </select>
+      </div>
+      <div class="chips" v-if="activeChips.length">
+        <button v-for="c in activeChips" :key="c.id" class="chip on" @click="c.remove()">{{ c.label }} <span class="x">×</span></button>
+        <button class="chip" @click="resetFilters()">Azzera tutto</button>
+      </div>
+    </header>
 
-  <section class="panel" v-if="showPanel">
-    <div class="row"><label>Prezzo</label><input type="number" step="5000" v-model.number="f.prezzoMin" placeholder="min"> – <input type="number" step="5000" v-model.number="f.prezzoMax" placeholder="max"></div>
-    <div class="row"><label>Locali</label><button v-for="n in [1,2,3,4,5]" :key="n" class="chip" :class="{on: f.locali.includes(n)}" @click="toggle(f.locali, n)">{{ n }}{{ n === 5 ? '+' : '' }}</button></div>
-    <div class="row"><label>Garage</label>
-      <button class="chip" :class="{on: f.garage==='si'}" @click="f.garage='si'">Sì</button>
-      <button class="chip" :class="{on: f.garage==='forse'}" @click="f.garage='forse'">Sì o da verificare</button>
-      <button class="chip" :class="{on: f.garage==='tutti'}" @click="f.garage='tutti'">Indifferente</button>
-    </div>
-    <div class="row"><label>Stato</label>
-      <button class="chip" :class="{on: f.stato==='buono'}" @click="f.stato='buono'">Buono o ristrutturato</button>
-      <button class="chip" :class="{on: f.stato==='tutti'}" @click="f.stato='tutti'">Qualsiasi</button>
-    </div>
-    <div class="row"><label>Zona</label><input type="text" v-model="f.zona" placeholder="es. Sant'Agabio, centro, Veveri"></div>
-    <div class="row"><label>Agenzie</label><button v-for="s in sources" :key="s" class="chip" :class="{on: !f.escluse.includes(s)}" @click="toggle(f.escluse, s)">{{ s }}</button></div>
-    <div class="row"><label></label><button class="chip" :class="{on: f.ancheVendute}" @click="f.ancheVendute = !f.ancheVendute">Mostra anche quelle non più online</button></div>
-  </section>
+    <div class="alert" v-for="(h, name) in broken" :key="name">⚠️ {{ name }} non si legge da {{ ago(h.since) }}: {{ h.problem }}</div>
 
-  <main>
-    <a v-for="l in shown" :key="l.key" class="card" :class="{off: !l.active}" :href="l.url" target="_blank" rel="noopener">
-      <img v-if="l.image" :src="l.image" loading="lazy" alt="">
-      <div v-else class="noimg"></div>
-      <div class="body">
-        <div class="price">{{ eur(l.price) }}<span class="was" v-if="l.priceBefore">{{ eur(l.priceBefore) }}</span></div>
-        <div class="t">{{ cap(l.title) }} · {{ l.rooms ?? '?' }} locali · {{ l.sqm ?? '?' }} m²</div>
-        <div class="meta">{{ l.address || l.zona }}</div>
-        <div class="meta">{{ l.agency }}</div>
-        <div class="tags">
-          <span class="tag new" v-if="isNew(l)">Nuova</span>
-          <span class="tag" :class="l.garage===1 ? 'good' : l.garage===0 ? 'bad' : ''">{{ l.garage===1 ? (l.garageInfo || 'Garage') : l.garage===0 ? 'Senza garage' : 'Garage ?' }}</span>
-          <span class="tag" v-if="l.state" :class="/ristrutturare/.test(l.state) ? 'bad' : 'good'">{{ cap(l.state) }}</span>
-          <span class="tag" v-if="!l.active">Non più online</span>
-          <span class="tag">vista {{ ago(l.firstSeen) }}</span>
+    <main>
+      <a v-for="l in visible" :key="l.key" class="card" :class="{off: !l.active}" :href="l.url" target="_blank" rel="noopener">
+        <div class="ph">
+          <img v-if="l.image" :src="l.image" loading="lazy" alt="" referrerpolicy="no-referrer" @error="e => e.target.style.display='none'">
+          <div v-else class="noimg">{{ l.agency }}</div>
+          <div class="badges">
+            <span class="badge new" v-if="isNew(l)">Nuova</span>
+            <span class="badge drop" v-if="l.priceBefore">Ribasso</span>
+            <span class="badge" v-if="!l.active">Non più online</span>
+          </div>
+        </div>
+        <div class="info">
+          <div class="price">{{ eur(l.price) }}<span class="was" v-if="l.priceBefore">{{ eur(l.priceBefore) }}</span></div>
+          <div class="feat">
+            <span><b>{{ cap(l.title) || 'Immobile' }}</b></span>
+            <span v-if="l.rooms">{{ l.rooms }} locali</span>
+            <span v-if="l.sqm">{{ l.sqm }} m²</span>
+            <span v-if="l.price && l.sqm">{{ Math.round(l.price / l.sqm).toLocaleString('it-IT') }} €/m²</span>
+          </div>
+          <div class="where">{{ [l.zona, l.address].filter(Boolean).join(' · ') }}</div>
+          <div class="tags">
+            <span class="tag" :class="l.garage === 1 ? 'good' : l.garage === 0 ? 'bad' : ''">{{ l.garage === 1 ? (l.garageInfo || 'Box/garage') : l.garage === 0 ? 'Senza box' : 'Box ?' }}</span>
+            <span class="tag" v-if="l.state" :class="statoClasse(l) === 'da_ristrutturare' ? 'bad' : 'good'">{{ cap(l.state) }}</span>
+            <span class="tag" v-if="l.floor">Piano {{ l.floor }}</span>
+          </div>
+          <div class="agency"><span>{{ l.agency }}</span><span>vista {{ ago(l.firstSeen) }}</span></div>
+        </div>
+      </a>
+      <button v-if="results.length > visible.length" class="btn more" @click="limit += 30">Mostra altre {{ Math.min(30, results.length - visible.length) }}</button>
+      <div class="empty" v-if="!results.length">
+        <template v-if="loaded">Nessuna casa con questi filtri.<br><button class="link" @click="resetFilters()">Azzera i filtri</button></template>
+        <template v-else>Caricamento…</template>
+      </div>
+    </main>
+  </template>
+
+  <!-- ===================== RICERCHE SALVATE ===================== -->
+  <template v-if="tab === 'salvate'">
+    <header><h2 style="margin:0;font-size:20px">Ricerche salvate</h2></header>
+    <div class="page">
+      <div class="box">
+        <h3>Ricerca attuale</h3>
+        <p>{{ activeChips.length ? activeChips.map(c => c.label).join(' · ') : 'Nessun filtro' }} → {{ results.length }} case</p>
+        <div class="actions">
+          <button class="btn primary" @click="saveSearch()">Salva questa ricerca</button>
+          <button class="btn" @click="copyLink()">Copia link</button>
         </div>
       </div>
-    </a>
-    <div class="empty" v-if="!shown.length">{{ loaded ? 'Nessuna casa con questi filtri.' : 'Caricamento…' }}</div>
-  </main>
-  <footer>Dati letti direttamente dai siti delle agenzie. Tocca una casa per aprire l'annuncio originale.</footer>
+      <div class="box" v-for="(s, i) in saved" :key="s.id">
+        <h3>{{ s.nome }}</h3>
+        <p>{{ describe(s.f) }}</p>
+        <p>{{ countFor(s.f) }} case ora · {{ newFor(s.f) }} nuove nelle ultime 48 h</p>
+        <div class="actions">
+          <button class="btn primary" @click="applySaved(s)">Apri</button>
+          <button class="btn" @click="useForNotifications(s.f)">Usa per le notifiche</button>
+          <button class="btn" @click="saved.splice(i, 1)">Elimina</button>
+        </div>
+      </div>
+      <div class="box" v-if="exported">
+        <h3>Filtro per le notifiche</h3>
+        <p>Le notifiche le decide il file <b>config.json</b> su GitHub. Ho copiato il filtro: apri il file, sostituisci la sezione <code>"filtro"</code> e salva.</p>
+        <pre>{{ exported }}</pre>
+        <div class="actions"><a class="btn primary" :href="editConfigUrl" target="_blank" rel="noopener">Apri config.json su GitHub</a></div>
+      </div>
+      <p class="count" v-if="!saved.length" style="text-align:center">Nessuna ricerca salvata.</p>
+    </div>
+  </template>
+
+  <!-- ===================== STATO ===================== -->
+  <template v-if="tab === 'stato'">
+    <header><h2 style="margin:0;font-size:20px">Agenzie e aggiornamenti</h2></header>
+    <div class="page">
+      <div class="box">
+        <h3>Ultimo aggiornamento</h3>
+        <p>{{ data.updatedAt ? new Date(data.updatedAt).toLocaleString('it-IT') : '—' }} ({{ ago(data.updatedAt) }})</p>
+        <p>{{ data.listings.filter(l => l.active).length }} immobili online in totale</p>
+      </div>
+      <div class="box">
+        <h3>Sorgenti</h3>
+        <div class="src" v-for="s in sourceStats" :key="s.name">
+          <span>{{ s.name }}</span>
+          <span :class="s.ok ? 'ok' : 'ko'">{{ s.text }}</span>
+        </div>
+      </div>
+      <div class="box">
+        <h3>Filtro delle notifiche</h3>
+        <p>{{ describeNotif }}</p>
+      </div>
+    </div>
+  </template>
+
+  <!-- ===================== PANNELLO FILTRI ===================== -->
+  <div class="sheet" v-if="showFilters">
+    <div class="sheet-head">
+      <button class="link" @click="showFilters = false">Chiudi</button>
+      <h2>Filtri</h2>
+      <button class="link" @click="resetFilters(true)">Azzera</button>
+    </div>
+    <div class="sheet-body">
+      <div class="sec">
+        <h3>Tipologia</h3>
+        <div class="opts"><button v-for="t in TIPI" :key="t.id" class="opt" :class="{on: d.tipi.includes(t.id)}" @click="toggle(d.tipi, t.id)">{{ t.label }}</button></div>
+      </div>
+      <div class="sec">
+        <h3>Prezzo</h3>
+        <div class="range">
+          <div><label>Minimo</label><select v-model.number="d.prezzoMin"><option :value="null">Indifferente</option><option v-for="p in PREZZI" :key="p" :value="p">{{ eur(p) }}</option></select></div>
+          <div><label>Massimo</label><select v-model.number="d.prezzoMax"><option :value="null">Indifferente</option><option v-for="p in PREZZI" :key="p" :value="p">{{ eur(p) }}</option></select></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Locali</h3>
+        <div class="opts"><button v-for="n in [1,2,3,4,5]" :key="n" class="opt" :class="{on: d.locali.includes(n)}" @click="toggle(d.locali, n)">{{ n === 5 ? '5+' : n }}</button></div>
+      </div>
+      <div class="sec">
+        <h3>Superficie</h3>
+        <div class="range">
+          <div><label>Minima</label><select v-model.number="d.mqMin"><option :value="null">Indifferente</option><option v-for="m in MQ" :key="m" :value="m">{{ m }} m²</option></select></div>
+          <div><label>Massima</label><select v-model.number="d.mqMax"><option :value="null">Indifferente</option><option v-for="m in MQ" :key="m" :value="m">{{ m }} m²</option></select></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Box o garage</h3>
+        <div class="opts">
+          <button class="opt" :class="{on: d.garage === 'tutti'}" @click="d.garage = 'tutti'">Indifferente</button>
+          <button class="opt" :class="{on: d.garage === 'si'}" @click="d.garage = 'si'">Sì</button>
+          <button class="opt" :class="{on: d.garage === 'forse'}" @click="d.garage = 'forse'">Sì o da verificare</button>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Stato dell'immobile</h3>
+        <div class="opts"><button v-for="s in STATI" :key="s.id" class="opt" :class="{on: d.stati.includes(s.id)}" @click="toggle(d.stati, s.id)">{{ s.label }}</button></div>
+        <div class="toggle" v-if="d.stati.length"><span>Includi anche stato non indicato</span><button class="sw" :class="{on: d.statoIgnoto}" @click="d.statoIgnoto = !d.statoIgnoto" aria-label="Includi stato non indicato"></button></div>
+      </div>
+      <div class="sec">
+        <h3>Zona</h3>
+        <div class="opts"><button v-for="z in zoneDisponibili" :key="z.id" class="opt" :class="{on: d.zone.includes(z.id)}" @click="toggle(d.zone, z.id)">{{ z.label }} <span class="count">{{ z.n }}</span></button></div>
+      </div>
+      <div class="sec">
+        <h3>Pubblicate da</h3>
+        <div class="opts"><button v-for="p in PERIODI" :key="p.id" class="opt" :class="{on: d.periodo === p.id}" @click="d.periodo = p.id">{{ p.label }}</button></div>
+      </div>
+      <div class="sec">
+        <h3>Agenzie</h3>
+        <div class="opts"><button v-for="a in agenzie" :key="a.id" class="opt" :class="{on: !d.escluse.includes(a.id)}" @click="toggle(d.escluse, a.id)">{{ a.label }} <span class="count">{{ a.n }}</span></button></div>
+      </div>
+      <div class="sec">
+        <div class="toggle"><span>Solo con ribasso di prezzo</span><button class="sw" :class="{on: d.ribasso}" @click="d.ribasso = !d.ribasso" aria-label="Solo ribassi"></button></div>
+        <div class="toggle"><span>Solo con foto</span><button class="sw" :class="{on: d.conFoto}" @click="d.conFoto = !d.conFoto" aria-label="Solo con foto"></button></div>
+        <div class="toggle"><span>Mostra anche quelle non più online</span><button class="sw" :class="{on: d.ancheOffline}" @click="d.ancheOffline = !d.ancheOffline" aria-label="Mostra non più online"></button></div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn primary" @click="applyFilters()">Mostra {{ draftCount }} {{ draftCount === 1 ? 'risultato' : 'risultati' }}</button>
+    </div>
+  </div>
+
+  <nav>
+    <button :class="{on: tab === 'cerca'}" @click="tab = 'cerca'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Cerca</button>
+    <button :class="{on: tab === 'salvate'}" @click="tab = 'salvate'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Salvate</button>
+    <button :class="{on: tab === 'stato'}" @click="tab = 'stato'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Stato</button>
+  </nav>
+  <div class="toast" v-if="toast">{{ toast }}</div>
 </div>
 
 <script>
 const { createApp, reactive, ref, computed, watch } = Vue;
-const KEY = 'case-novara-filtri-v1';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+
+// ---------- Costanti ----------
+const REPO = 'DavideGT86/case-novara';
+const TIPI = [
+  { id: 'appartamento', label: 'Appartamento' }, { id: 'attico', label: 'Attico / mansarda' },
+  { id: 'casa', label: 'Villa / casa' }, { id: 'box', label: 'Box / posto auto' },
+  { id: 'commerciale', label: 'Negozio / ufficio' }, { id: 'altro', label: 'Altro' },
+];
+const STATI = [
+  { id: 'nuovo', label: 'Nuovo' }, { id: 'ottimo', label: 'Ottimo / ristrutturato' },
+  { id: 'buono', label: 'Buono / abitabile' }, { id: 'da_ristrutturare', label: 'Da ristrutturare' },
+];
+const PERIODI = [ { id: 'tutti', label: 'Qualsiasi' }, { id: '1', label: 'Ultime 24 h' }, { id: '3', label: 'Ultimi 3 giorni' }, { id: '7', label: 'Ultima settimana' } ];
+const PREZZI = [30000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 150000, 175000, 200000, 250000, 300000, 400000, 500000];
+const MQ = [30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 200];
+const QUARTIERI = [
+  ['centro', 'Centro', ['centro storico', 'zona centro', 'novara, centro', '1 - centro', 'baluardo', 'corso cavour', 'corso italia', 'piazza duomo']],
+  ['sant-agabio', "Sant'Agabio", ["sant'agabio", 'santagabio', 's. agabio', 's.agabio']],
+  ['porta-mortara', 'Porta Mortara', ['porta mortara']],
+  ['san-martino', 'San Martino', ['san martino', 's. martino']],
+  ['sacro-cuore', 'Sacro Cuore', ['sacro cuore']],
+  ['san-paolo', 'San Paolo', ['san paolo', 's. paolo']],
+  ['bicocca', 'Bicocca', ['bicocca']],
+  ['cittadella', 'Cittadella', ['cittadella']],
+  ['villaggio-dalmazia', 'Villaggio Dalmazia', ['villaggio dalmazia', 'dalmazia']],
+  ['torrion-quartara', 'Torrion Quartara', ['torrion quartara', 'torrion']],
+  ['veveri', 'Veveri', ['veveri']], ['vignale', 'Vignale', ['vignale']],
+  ['sant-andrea', "Sant'Andrea", ["sant'andrea", 's. andrea']],
+  ['san-rocco', 'San Rocco', ['san rocco', 's. rocco']],
+  ['santa-rita', 'Santa Rita', ['santa rita', 's. rita']],
+  ['sant-antonio', "Sant'Antonio", ["sant'antonio", 's. antonio']],
+  ['pernate', 'Pernate', ['pernate']], ['olengo', 'Olengo', ['olengo']],
+  ['lumellogno', 'Lumellogno', ['lumellogno']], ['pagliate', 'Pagliate', ['pagliate']],
+];
+const DEFAULT = () => ({ testo: '', ordine: 'recenti', tipi: ['appartamento', 'attico'], prezzoMin: 80000, prezzoMax: 120000, locali: [2], mqMin: null, mqMax: null,
+  garage: 'si', stati: ['nuovo', 'ottimo', 'buono'], statoIgnoto: false, zone: [], periodo: 'tutti', escluse: [], ribasso: false, conFoto: false, ancheOffline: false });
+const EMPTY = () => ({ ...DEFAULT(), tipi: [], prezzoMin: null, prezzoMax: null, locali: [], garage: 'tutti', stati: [] });
+
+// ---------- Classificazione degli annunci ----------
+const low = s => (s || '').toLowerCase();
+function tipoDi(l) {
+  const t = low(l.title);
+  if (/attico|mansard|loft/.test(t)) return 'attico';
+  if (/box|garage|posti? auto|autorimessa/.test(t)) return 'box';
+  if (/negozio|ufficio|magazzino|capannone|commercial|laboratorio/.test(t)) return 'commerciale';
+  if (/villa|casa|indipendent|bifamiliar|porzione|terratetto|rustic|cascina|villetta/.test(t)) return 'casa';
+  if (/locale|locali|appartament|monolocale|bilocale|trilocale|quadrilocale|pentalocale/.test(t) || l.rooms) return 'appartamento';
+  return 'altro';
+}
+function statoClasse(l) {
+  const s = low(l.state);
+  if (!s) return null;
+  if (/ristrutturare|rimodernare|originale|discreto/.test(s)) return 'da_ristrutturare';
+  if (/nuov|costruzione/.test(s)) return 'nuovo';
+  if (/ottim|ristrutturat|rinnovat|riqualificat|eccellent/.test(s)) return 'ottimo';
+  if (/buon|abitabil|normal/.test(s)) return 'buono';
+  return null;
+}
+const testoDi = l => low(`${l.zona} ${l.address} ${l.title} ${l.description}`);
+function zoneDi(l) { const t = testoDi(l); return QUARTIERI.filter(([, , alias]) => alias.some(a => t.includes(a))).map(([id]) => id); }
+
+function matches(l, f, now = Date.now()) {
+  if (!f.ancheOffline && !l.active) return false;
+  if (f.escluse.includes(l.source)) return false;
+  if (f.tipi.length && !f.tipi.includes(tipoDi(l))) return false;
+  if (f.prezzoMin && !(l.price >= f.prezzoMin)) return false;
+  if (f.prezzoMax && !(l.price <= f.prezzoMax)) return false;
+  if (f.locali.length && !f.locali.includes(Math.min(l.rooms || 0, 5))) return false;
+  if (f.mqMin && !(l.sqm >= f.mqMin)) return false;
+  if (f.mqMax && !(l.sqm <= f.mqMax)) return false;
+  if (f.garage === 'si' && l.garage !== 1) return false;
+  if (f.garage === 'forse' && l.garage === 0) return false;
+  if (f.stati.length) { const s = statoClasse(l); if (s ? !f.stati.includes(s) : !f.statoIgnoto) return false; }
+  if (f.zone.length) { const z = zoneDi(l); if (!f.zone.some(id => z.includes(id))) return false; }
+  if (f.periodo !== 'tutti' && now - Date.parse(l.firstSeen) > Number(f.periodo) * 86400e3) return false;
+  if (f.ribasso && !l.priceBefore) return false;
+  if (f.conFoto && !l.image) return false;
+  if (f.testo) { const t = testoDi(l) + ' ' + low(l.agency); if (!f.testo.toLowerCase().split(/\s+/).every(w => t.includes(w))) return false; }
+  return true;
+}
+
+// ---------- Utilità ----------
+const eur = n => n == null ? 'Prezzo su richiesta' : n.toLocaleString('it-IT') + ' €';
+const short = n => n >= 1000 ? Math.round(n / 1000) + 'k' : n;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const ago = iso => { if (!iso) return '—'; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); if (m < 60) return `${Math.max(m, 1)} min fa`; if (m < 1440) return `${Math.round(m / 60)} h fa`; return `${Math.round(m / 1440)} g fa`; };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const clone = o => JSON.parse(JSON.stringify(o));
+const fromHash = () => { try { const h = decodeURIComponent(location.hash.slice(1)); return h ? JSON.parse(h) : null; } catch { return null; } };
 
 createApp({
   setup() {
-    const data = ref({ listings: [], health: {}, updatedAt: null });
+    const data = ref({ listings: [], health: {}, runs: [], updatedAt: null, filtro: null });
     const loaded = ref(false);
-    const showPanel = ref(false);
-    const f = reactive(Object.assign({ soloFiltro: true, soloNuove: false, ordine: 'nuove', prezzoMin: 85000, prezzoMax: 120000, locali: [2], garage: 'si', stato: 'buono', zona: '', escluse: [], ancheVendute: false }, load() || {}));
-    watch(f, v => { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} }, { deep: true });
+    const tab = ref('cerca');
+    const f = reactive({ ...DEFAULT(), ...store.get('cn-filtri-v2', {}), ...(fromHash() || {}) });
+    const d = reactive(clone(f));           // bozza nel pannello filtri
+    const showFilters = ref(false);
+    const saved = ref(store.get('cn-salvate-v1', []));
+    const limit = ref(30);
+    const toast = ref('');
+    const exported = ref('');
+    const flash = m => { toast.value = m; setTimeout(() => toast.value = '', 2200); };
 
-    fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
-      data.value = d;
-      if (!load() && d.filtro) Object.assign(f, { prezzoMin: d.filtro.prezzoMin, prezzoMax: d.filtro.prezzoMax, locali: d.filtro.locali });
-    }).finally(() => loaded.value = true);
+    watch(f, v => { store.set('cn-filtri-v2', v); limit.value = 30; history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(v))); }, { deep: true });
+    watch(saved, v => store.set('cn-salvate-v1', v), { deep: true });
 
-    const OK_STATI = ['ottimo', 'buono', 'ristrutturato', 'nuovo', 'abitabile'];
-    const isNew = l => Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3;
-    const sources = computed(() => [...new Set(data.value.listings.map(l => l.source))]);
-    const broken = computed(() => Object.fromEntries(Object.entries(data.value.health || {}).filter(([, h]) => h.alerted)));
+    fetch('data.json?t=' + Date.now()).then(r => r.json()).then(j => { data.value = j; }).finally(() => loaded.value = true);
 
-    const shown = computed(() => {
-      let L = data.value.listings.filter(l => f.ancheVendute || l.active);
-      L = L.filter(l => !f.escluse.includes(l.source));
-      if (f.soloNuove) L = L.filter(isNew);
-      if (f.soloFiltro) {
-        L = L.filter(l => (!f.prezzoMin || l.price >= f.prezzoMin) && (!f.prezzoMax || l.price <= f.prezzoMax));
-        if (f.locali.length) L = L.filter(l => f.locali.includes(Math.min(l.rooms ?? 0, 5)));
-        if (f.garage === 'si') L = L.filter(l => l.garage === 1);
-        if (f.garage === 'forse') L = L.filter(l => l.garage !== 0);
-        if (f.stato === 'buono') L = L.filter(l => OK_STATI.some(s => (l.state || '').includes(s)) && !/ristrutturare/.test(l.state || ''));
-        const z = f.zona.trim().toLowerCase();
-        if (z) { const parts = z.split(',').map(s => s.trim()).filter(Boolean); L = L.filter(l => parts.some(p => `${l.zona} ${l.address} ${l.description}`.toLowerCase().includes(p))); }
-      }
-      const by = { nuove: (a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''), prezzo: (a, b) => (a.price ?? 1e12) - (b.price ?? 1e12), mq: (a, b) => (a.price / (a.sqm || 1e9)) - (b.price / (b.sqm || 1e9)) };
-      return [...L].sort(by[f.ordine]);
+    const all = computed(() => data.value.listings);
+    const sortFns = {
+      recenti: (a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''),
+      prezzo_asc: (a, b) => (a.price ?? 1e12) - (b.price ?? 1e12),
+      prezzo_desc: (a, b) => (b.price ?? -1) - (a.price ?? -1),
+      mq_desc: (a, b) => (b.sqm ?? -1) - (a.sqm ?? -1),
+      eurmq: (a, b) => (a.price && a.sqm ? a.price / a.sqm : 1e9) - (b.price && b.sqm ? b.price / b.sqm : 1e9),
+    };
+    const results = computed(() => all.value.filter(l => matches(l, f)).sort(sortFns[f.ordine] || sortFns.recenti));
+    const visible = computed(() => results.value.slice(0, limit.value));
+    const draftCount = computed(() => all.value.filter(l => matches(l, d)).length);
+
+    const agenzie = computed(() => {
+      const m = new Map();
+      for (const l of all.value.filter(x => x.active)) m.set(l.source, (m.get(l.source) || 0) + 1);
+      return [...m].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n, label: cap(id) }));
+    });
+    const zoneDisponibili = computed(() => {
+      const base = all.value.filter(x => x.active);
+      return QUARTIERI.map(([id, label]) => ({ id, label, n: base.filter(l => zoneDi(l).includes(id)).length })).filter(z => z.n > 0 || d.zone.includes(z.id));
     });
 
-    const toggle = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
-    const eur = n => n == null ? 'Prezzo ?' : n.toLocaleString('it-IT') + ' €';
-    const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
-    const ago = iso => {
-      if (!iso) return '—';
-      const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-      if (m < 60) return `${Math.max(m, 1)} min fa`;
-      if (m < 1440) return `${Math.round(m / 60)} h fa`;
-      return `${Math.round(m / 1440)} g fa`;
+    // Chip dei filtri attivi (ognuno si toglie con un tocco)
+    const describeChips = (g, mutate) => {
+      const c = [];
+      const add = (id, label, fn) => c.push({ id, label, remove: () => mutate(fn) });
+      g.tipi.forEach(t => add('t' + t, TIPI.find(x => x.id === t)?.label, x => x.tipi = x.tipi.filter(y => y !== t)));
+      if (g.prezzoMin || g.prezzoMax) add('p', g.prezzoMin && g.prezzoMax ? `${short(g.prezzoMin)}–${short(g.prezzoMax)} €` : g.prezzoMin ? `da ${short(g.prezzoMin)} €` : `fino a ${short(g.prezzoMax)} €`, x => { x.prezzoMin = null; x.prezzoMax = null; });
+      if (g.locali.length) add('l', g.locali.slice().sort().map(n => n === 5 ? '5+' : n).join(', ') + ' locali', x => x.locali = []);
+      if (g.mqMin || g.mqMax) add('m', g.mqMin && g.mqMax ? `${g.mqMin}–${g.mqMax} m²` : g.mqMin ? `da ${g.mqMin} m²` : `fino a ${g.mqMax} m²`, x => { x.mqMin = null; x.mqMax = null; });
+      if (g.garage !== 'tutti') add('g', g.garage === 'si' ? 'Con box' : 'Box sì/da verificare', x => x.garage = 'tutti');
+      if (g.stati.length) add('s', g.stati.map(s => STATI.find(x => x.id === s)?.label.split(' /')[0]).join(', '), x => x.stati = []);
+      g.zone.forEach(z => add('z' + z, QUARTIERI.find(q => q[0] === z)?.[1], x => x.zone = x.zone.filter(y => y !== z)));
+      if (g.periodo !== 'tutti') add('pe', PERIODI.find(p => p.id === g.periodo)?.label, x => x.periodo = 'tutti');
+      if (g.escluse.length) add('a', `${g.escluse.length} agenzie escluse`, x => x.escluse = []);
+      if (g.ribasso) add('r', 'Ribassi', x => x.ribasso = false);
+      if (g.conFoto) add('cf', 'Con foto', x => x.conFoto = false);
+      if (g.ancheOffline) add('o', 'Anche non online', x => x.ancheOffline = false);
+      return c;
     };
-    return { data, loaded, f, shown, sources, broken, showPanel, toggle, eur, cap, ago, isNew };
+    const activeChips = computed(() => describeChips(f, fn => fn(f)));
+    const describe = g => { const c = describeChips(g, () => {}); return c.length ? c.map(x => x.label).join(' · ') : 'Tutte le case'; };
+
+    const openFilters = () => { Object.assign(d, clone(f)); showFilters.value = true; };
+    const applyFilters = () => { Object.assign(f, clone(d)); showFilters.value = false; window.scrollTo(0, 0); };
+    const resetFilters = (draftOnly) => { const e = { ...EMPTY(), ordine: f.ordine }; if (draftOnly === true) Object.assign(d, e); else Object.assign(f, e); };
+    const toggle = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
+
+    const saveSearch = () => {
+      const nome = prompt('Nome della ricerca', describe(f).slice(0, 40));
+      if (!nome) return;
+      saved.value.unshift({ id: Date.now(), nome, f: clone(f) });
+      flash('Ricerca salvata');
+    };
+    const applySaved = s => { Object.assign(f, clone(s.f)); tab.value = 'cerca'; window.scrollTo(0, 0); };
+    const countFor = g => all.value.filter(l => matches(l, g)).length;
+    const newFor = g => all.value.filter(l => matches(l, g) && Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3).length;
+    const copyLink = async () => { try { await navigator.clipboard.writeText(location.href); flash('Link copiato'); } catch { prompt('Copia il link', location.href); } };
+
+    // Converte i filtri della pagina nel formato di config.json (usato dalle notifiche)
+    const toConfig = g => {
+      const statiOk = { nuovo: ['nuovo'], ottimo: ['ottimo', 'ristrutturato'], buono: ['buono', 'abitabile'], da_ristrutturare: ['da ristrutturare', 'discreto', 'originale'] };
+      const zoneAlias = g.zone.flatMap(z => QUARTIERI.find(q => q[0] === z)?.[2].slice(0, 2) || []);
+      return {
+        prezzoMin: g.prezzoMin ?? null, prezzoMax: g.prezzoMax ?? null, locali: g.locali,
+        garageObbligatorio: g.garage !== 'tutti', accettaGarageSconosciuto: g.garage === 'forse',
+        statoObbligatorio: g.stati.length > 0, statiAccettati: g.stati.flatMap(s => statiOk[s]),
+        paroleRistrutturato: g.stati.includes('ottimo') ? ['ristrutturat', 'rimodernat', 'rinnovat', 'riqualificat'] : [],
+        zone: zoneAlias,
+      };
+    };
+    const useForNotifications = async g => {
+      exported.value = '"filtro": ' + JSON.stringify(toConfig(g), null, 2);
+      try { await navigator.clipboard.writeText(exported.value); flash('Filtro copiato'); } catch {}
+    };
+    const editConfigUrl = `https://github.com/${REPO}/edit/main/config.json`;
+
+    const broken = computed(() => Object.fromEntries(Object.entries(data.value.health || {}).filter(([, h]) => h.alerted)));
+    const sourceStats = computed(() => {
+      const last = data.value.runs?.[0]?.status || {};
+      const names = [...new Set([...Object.keys(last), ...all.value.map(l => l.source)])];
+      return names.map(name => {
+        const st = last[name]; const h = data.value.health?.[name];
+        const n = all.value.filter(l => l.source === name && l.active).length;
+        if (!st) return { name, ok: true, text: `${n} online · letto solo dal PC` };
+        if (!st.ok || h?.problem) return { name, ok: false, text: h?.problem || st.error || 'errore' };
+        return { name, ok: true, text: `${n} online` };
+      });
+    });
+    const describeNotif = computed(() => {
+      const g = data.value.filtro; if (!g) return '—';
+      return [g.prezzoMin && `da ${short(g.prezzoMin)} €`, g.prezzoMax && `fino a ${short(g.prezzoMax)} €`, g.locali?.length && `${g.locali.join(', ')} locali`,
+        g.garageObbligatorio && (g.accettaGarageSconosciuto ? 'box sì o da verificare' : 'con box'), g.statoObbligatorio && `stato: ${g.statiAccettati.join(', ')}`,
+        g.zone?.length && `zone: ${g.zone.join(', ')}`].filter(Boolean).join(' · ');
+    });
+
+    const isNew = l => Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3;
+    return { data, loaded, tab, f, d, showFilters, saved, limit, toast, exported, results, visible, draftCount, agenzie, zoneDisponibili, activeChips,
+      openFilters, applyFilters, resetFilters, toggle, saveSearch, applySaved, countFor, newFor, copyLink, useForNotifications, editConfigUrl, describe,
+      broken, sourceStats, describeNotif, isNew, statoClasse, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
   }
 }).mount('#app');
 </script>
