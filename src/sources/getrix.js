@@ -26,12 +26,21 @@ export function parseList(html, origin) {
 
 export function parseDetail(html) {
   const lines = htmlLines(html);
+  // La scheda dati inizia dall'ultima riga "Prezzo": etichetta e valore possono stare sulla stessa riga
+  // ("Prezzo € 67.400") o su due righe ("Prezzo" / "€ 67.400").
+  const start = Math.max(0, lines.map(l => /^Prezzo\b/i.test(l)).lastIndexOf(true));
+  const scheda = lines.slice(start);
   const field = label => {
-    const re = new RegExp(`^${label}\\s+(.+)$`, 'i');
-    const l = lines.find(x => re.test(x));
-    return l ? l.match(re)[1].trim() : null;
+    const lab = label.toLowerCase();
+    for (let i = 0; i < scheda.length; i++) {
+      const l = scheda[i];
+      if (l.toLowerCase() === lab) return scheda[i + 1] ?? null;
+      const m = l.match(new RegExp(`^${label}\\s+(.+)$`, 'i'));
+      if (m) return m[1].trim();
+    }
+    return null;
   };
-  const afterLine = label => { const i = lines.findIndex(l => l.toLowerCase() === label.toLowerCase()); return i >= 0 ? lines[i + 1] : null; };
+  const afterLine = field;
   const og = p => decodeEntities((html.match(new RegExp(`<meta[^>]+property="og:${p}"[^>]+content="([^"]*)"`)) ?? [])[1] ?? '');
   const rifIdx = lines.findIndex(l => /^Rif:\s*/.test(l));
   const consIdx = lines.findIndex(l => /^Consistenze$/.test(l));

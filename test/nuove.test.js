@@ -111,4 +111,12 @@ test('getrix (Arelli): card e scheda', () => {
   assert.equal(d.state, 'ottime');
   assert.equal(d.garage, 1);
   assert.equal(d.title, 'Appartamento');
+  // Impaginazione reale: etichetta e valore su righe diverse, e un "2 Vani1 Camere" prima della scheda.
+  const real = `<title>Appartamento in vendita a Briona (Novara) - rif. IMMO-133398754</title>
+<div>Rif: IMMO-133398754</div><div>Bilocale con cantina.</div><div>Consistenze</div><span>62 Mq</span><span>2 Vani</span><span>1 Camere</span>
+<div>Rif</div><div>IMMO-133398754</div><dt>Prezzo</dt><dd>€ 67.400</dd><dt>Provincia</dt><dd>Novara</dd><dt>Comune</dt><dd>Briona</dd>
+<dt>Indirizzo</dt><dd>Via Generale Solaroli 1</dd><dt>Superficie</dt><dd>62 mq</dd><dt>Vani</dt><dd>2</dd><dt>Camere</dt><dd>1</dd>
+<dt>Condizioni</dt><dd>ottime condizioni</dd><dt>Box</dt><dd>si</dd>`;
+  const r = getrix.parseDetail(real);
+  assert.deepEqual([r.price, r.sqm, r.rooms, r.comune, r.state, r.garage], [67400, 62, 2, 'Briona', 'ottime', 1]);
 });
