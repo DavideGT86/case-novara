@@ -13,15 +13,31 @@ async function polite() {
   last = Date.now();
 }
 
-export async function getText(url, init = {}) {
+const TIMEOUT_MS = 20000;
+let verbose = false;
+export const setVerbose = v => { verbose = v; };
+const safe = u => u.replace(/access_token=[^&]+/, 'access_token=***');
+
+export async function getText(url, init = {}, attempt = 1) {
   await polite();
-  const res = await fetch(url, {
-    ...init,
-    headers: { 'User-Agent': UA, 'Accept-Language': 'it-IT,it;q=0.9', ...(init.headers || {}) },
-  });
+  const t0 = Date.now();
+  let res;
+  try {
+    res = await fetch(url, {
+      ...init,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { 'User-Agent': UA, 'Accept-Language': 'it-IT,it;q=0.9', ...(init.headers || {}) },
+    });
+  } catch (e) {
+    const why = e.name === 'TimeoutError' ? `nessuna risposta in ${TIMEOUT_MS / 1000}s` : e.cause?.code || e.message;
+    if (attempt < 2) return getText(url, init, attempt + 1);
+    throw new Error(`${why} su ${safe(url)}`);
+  }
+  if (verbose) console.log(`    ${res.status} ${Date.now() - t0}ms ${safe(url)}`);
+  if (res.status >= 500 && attempt < 2) return getText(url, init, attempt + 1);
   if (!res.ok) {
     const body = (await res.text().catch(() => '')).slice(0, 200).replace(/\s+/g, ' ');
-    throw new Error(`HTTP ${res.status} su ${url.replace(/access_token=[^&]+/, 'access_token=***')}${body ? ` — ${body}` : ''}`);
+    throw new Error(`HTTP ${res.status} su ${safe(url)}${body ? ` — ${body}` : ''}`);
   }
   return { text: await res.text(), headers: res.headers };
 }

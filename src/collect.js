@@ -2,7 +2,7 @@
 //   node src/collect.js             raccolta + notifiche
 //   node src/collect.js --no-notify  raccolta, le notifiche vengono solo stampate
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { setDelay } from './http.js';
+import { setDelay, setVerbose } from './http.js';
 import { matches, prefilter } from './match.js';
 import { describe, send } from './notify.js';
 import { checkSource, updateHealth } from './health.js';
@@ -21,6 +21,7 @@ const readJson = async (u, fallback) => { try { return JSON.parse(await readFile
 export async function run({ notify = true } = {}) {
   const cfg = await readJson(new URL('../config.json', import.meta.url));
   setDelay(cfg.delayMs ?? 1500);
+  setVerbose(process.argv.includes('--verbose') || !!process.env.CI);
   const db = await readJson(DATA, { listings: [], notified: [], runs: [] });
   const firstRun = db.listings.length === 0;
   const prev = new Map(db.listings.map(l => [l.key, l]));
@@ -34,6 +35,7 @@ export async function run({ notify = true } = {}) {
     const sc = cfg.sorgenti[src.name];
     if (!sc?.attivo) continue;
     const t0 = Date.now();
+    log(`… ${src.name}`);
     let items = [];
     try {
       items = await src.collect(sc, ctx);
