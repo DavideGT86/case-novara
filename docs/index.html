@@ -159,6 +159,7 @@
             <span class="tag" :class="l.garage === 1 ? 'good' : l.garage === 0 ? 'bad' : ''">{{ l.garage === 1 ? (l.garageInfo || 'Box/garage') : l.garage === 0 ? 'Senza box' : 'Box ?' }}</span>
             <span class="tag" v-if="l.state" :class="statoClasse(l) === 'da_ristrutturare' ? 'bad' : 'good'">{{ cap(l.state) }}</span>
             <span class="tag" v-if="l.floor">Piano {{ l.floor }}</span>
+            <span class="tag" v-for="p in (l.portali || [])" :key="p.key" :title="'Su ' + p.portale + ' dal ' + new Date(p.firstSeen).toLocaleDateString('it-IT')">{{ anticipo(l, p) }}</span>
           </div>
           <div class="agency"><span>{{ l.agency }}</span><span>vista {{ ago(l.firstSeen) }}</span></div>
         </div>
@@ -365,6 +366,7 @@ function zoneDi(l) { const t = testoDi(l); return QUARTIERI.filter(([, , alias])
 
 function matches(l, f, now = Date.now()) {
   if (!f.ancheOffline && !l.active) return false;
+  if (l.dupOf) return false; // stesso immobile già presente dal sito dell'agenzia
   if (f.escluse.includes(l.source)) return false;
   if (f.tipi.length && !f.tipi.includes(tipoDi(l))) return false;
   if (f.prezzoMin && !(l.price >= f.prezzoMin)) return false;
@@ -426,7 +428,7 @@ createApp({
     const agenzie = computed(() => {
       const m = new Map();
       for (const l of all.value.filter(x => x.active)) m.set(l.source, (m.get(l.source) || 0) + 1);
-      return [...m].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n, label: cap(id) }));
+      return [...m].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n, label: id === 'avvisi' ? 'Portali (avvisi)' : cap(id) }));
     });
     const zoneDisponibili = computed(() => {
       const base = all.value.filter(x => x.active);
@@ -508,9 +510,16 @@ createApp({
     });
 
     const isNew = l => Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3;
+    // Quanto prima l'agenzia ha pubblicato rispetto al portale (misura l'idea di partenza).
+    const anticipo = (l, p) => {
+      const h = Math.round((Date.parse(p.firstSeen) - Date.parse(l.firstSeen)) / 3600e3);
+      if (h >= 24) return `Su ${p.portale} ${Math.round(h / 24)} g dopo`;
+      if (h >= 1) return `Su ${p.portale} ${h} h dopo`;
+      return `Anche su ${p.portale}`;
+    };
     return { data, loaded, tab, f, d, showFilters, saved, limit, toast, exported, results, visible, draftCount, agenzie, zoneDisponibili, activeChips,
       openFilters, applyFilters, resetFilters, toggle, saveSearch, applySaved, countFor, newFor, copyLink, useForNotifications, editConfigUrl, describe,
-      broken, sourceStats, describeNotif, isNew, statoClasse, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
+      broken, sourceStats, describeNotif, isNew, anticipo, statoClasse, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
   }
 }).mount('#app');
 </script>

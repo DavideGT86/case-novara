@@ -4,6 +4,8 @@ export const FAIL_RUNS = 2;
 
 export function checkSource(name, status, items, history) {
   if (!status?.ok) return `errore: ${status?.error ?? 'sconosciuto'}`;
+  // Gli avvisi email possono essere zero per giorni: lì conta solo l'errore.
+  if (name === 'avvisi') return null;
   if (!items.length) return 'nessun annuncio letto (pagina o API cambiata?)';
   const prevCounts = history.map(r => r.status?.[name]).filter(s => s?.ok && s.count > 0).map(s => s.count).slice(0, 10);
   if (prevCounts.length >= 3) {

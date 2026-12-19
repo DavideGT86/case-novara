@@ -60,6 +60,19 @@ setx NTFY_TOPIC "il-tuo-nome"
 schtasks /Create /SC MINUTE /MO 30 /TN "Case Novara" /TR "cmd /c cd /d C:\percorso\case-novara && node src\collect.js && git add docs/data.json && git commit -m dati && git push"
 ```
 
+## Avvisi dei portali (Immobiliare.it, Idealista, Casa.it, Subito)
+
+I portali non si leggono direttamente: i loro termini d'uso lo vietano e le protezioni anti-bot non vanno aggirate. Si usano invece le **ricerche salvate** con avviso email, che ogni portale offre gratis: gli avvisi arrivano in una casella Gmail dedicata, uno script Google li espone in modo privato e la raccolta li aggiunge all'app. Se la stessa casa c'è già dal sito dell'agenzia, viene mostrata una volta sola con l'etichetta "Su Immobiliare.it N giorni dopo": così si misura quanto anticipo hanno le agenzie.
+
+1. Crea una casella Gmail apposta (es. `case.novara.avvisi@gmail.com`).
+2. Su ogni portale, con quella email: fai la ricerca (Novara, prezzo, locali...), **Salva ricerca** e attiva gli avvisi **via email, immediati** se il portale lo permette.
+3. Su <https://script.google.com>, collegato a quella casella: Nuovo progetto, incolla `apps-script/avvisi.gs` e cambia `CHIAVE` con una stringa lunga e casuale.
+4. Esegui la funzione `prova` e concedi l'accesso a Gmail.
+5. **Esegui il deploy → Nuovo deployment → App web**: Esegui come *Me*, Chi può accedere *Chiunque*. Copia l'URL.
+6. Su GitHub, **Settings → Secrets → Actions**: nuovo segreto `ALERTS_URL` = l'URL dell'app web + `?key=LA_TUA_CHIAVE`.
+
+Dal giro successivo gli annunci degli avvisi compaiono nell'app (filtro Agenzie → "Portali (avvisi)").
+
 ## Instagram (facoltativo, ma è dove alcune agenzie pubblicano in anteprima)
 
 Si usa l'API ufficiale di Meta, **Business Discovery**: con il *tuo* account Instagram professionale puoi leggere i post pubblici di altri account professionali (le agenzie lo sono). Account già configurati: `tempocasa_novaraovest`, `tempocasanovara`, `sim_immobiliare`, `malquati_real_estate` (in `config.json` → `sorgenti.instagram.account`).

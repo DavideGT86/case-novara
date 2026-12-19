@@ -15,10 +15,19 @@ import * as concliente from './sources/concliente.js';
 import * as consorzio from './sources/consorzio.js';
 import * as gestim from './sources/gestim.js';
 import * as getrix from './sources/getrix.js';
+import * as avvisi from './sources/avvisi.js';
 
 // Lettori disponibili. In config.json ogni sorgente usa il lettore col suo nome,
 // oppure quello indicato in "tipo" (es. "artekasa": { "tipo": "gestim", ... }).
-const READERS = Object.fromEntries([tecnocasa, sim, tempocasa, malquati, instagram, concliente, consorzio, gestim, getrix].map(m => [m.name, m]));
+const READERS = Object.fromEntries([tecnocasa, sim, tempocasa, malquati, instagram, concliente, consorzio, gestim, getrix, avvisi].map(m => [m.name, m]));
+const KEEP_DAYS = Object.fromEntries(Object.values(READERS).filter(m => m.keepDays).map(m => [m.name, m.keepDays]));
+
+// Stesso immobile su un portale e sul sito di un'agenzia: stessi locali, prezzo entro l'1%, mq entro 3.
+export function sameHome(a, b) {
+  if (!a.price || !b.price || !a.sqm || !b.sqm) return false;
+  if (a.rooms && b.rooms && a.rooms !== b.rooms) return false;
+  return Math.abs(a.price - b.price) <= a.price * 0.01 && Math.abs(a.sqm - b.sqm) <= 3;
+}
 const DATA = new URL('../docs/data.json', import.meta.url);
 const log = (...a) => console.log(...a);
 
@@ -32,7 +41,7 @@ export async function run({ notify = true } = {}) {
   const firstRun = db.listings.length === 0;
   const prev = new Map(db.listings.map(l => [l.key, l]));
   const now = new Date().toISOString();
-  const ctx = { prev, prefilter: prefilter(cfg.prefiltro), log };
+  const ctx = { prev, prefilter: prefilter(cfg.prefiltro), log, cache: db.cache ?? {} };
   const status = {};
   const seenNow = new Map();
   const problems = {};
@@ -74,9 +83,23 @@ export async function run({ notify = true } = {}) {
   for (const [key, p] of prev) {
     if (seenNow.has(key)) continue;
     const reliable = status[p.source]?.ok && !status[p.source]?.suspect;
+    const keep = KEEP_DAYS[READERS[cfg.sorgenti[p.source]?.tipo ?? p.source]?.name];
+    if (keep) { listings.push({ ...p, active: Date.now() - Date.parse(p.firstSeen) < keep * 86400e3 }); continue; }
     listings.push(reliable ? { ...p, active: false } : p);
   }
-  for (const l of listings) l.match = l.active ? matches(l, cfg.filtro).ok : false;
+
+  // Doppioni portale ↔ agenzia: l'annuncio dell'agenzia resta, quello del portale viene nascosto,
+  // e sull'annuncio dell'agenzia si salva quando è comparso sul portale (per misurare l'anticipo).
+  const agencyListings = listings.filter(l => l.source !== 'avvisi' && l.active);
+  for (const a of listings.filter(l => l.source === 'avvisi')) {
+    const twin = agencyListings.find(x => sameHome(a, x));
+    a.dupOf = twin?.key ?? null;
+    if (twin) {
+      const sui = (twin.portali ??= []);
+      if (!sui.some(s => s.key === a.key)) sui.push({ key: a.key, portale: a.portale, url: a.url, firstSeen: a.firstSeen });
+    }
+  }
+  for (const l of listings) l.match = l.active && !l.dupOf ? matches(l, cfg.filtro).ok : false;
 
   // Novità da notificare: annunci che rispettano il filtro e non sono mai stati notificati,
   // oppure già notificati ma con un ribasso di prezzo.
@@ -104,7 +127,9 @@ export async function run({ notify = true } = {}) {
   listings.sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''));
   const runs = [{ at: now, status }, ...(db.runs ?? [])].slice(0, 50);
   await mkdir(new URL('../docs/', import.meta.url), { recursive: true });
-  await writeFile(DATA, JSON.stringify({ updatedAt: now, filtro: cfg.filtro, health, listings, notified: [...notified].map(([key, price]) => ({ key, price })), runs }, null, 1));
+  // Cache dei link di tracciamento già risolti (si tengono gli ultimi 3000).
+  for (const [k, v] of Object.entries(ctx.cache)) if (v && typeof v === 'object') ctx.cache[k] = Object.fromEntries(Object.entries(v).slice(-3000));
+  await writeFile(DATA, JSON.stringify({ updatedAt: now, filtro: cfg.filtro, health, listings, notified: [...notified].map(([key, price]) => ({ key, price })), runs, cache: ctx.cache }, null, 1));
   return { listings, fresh, status, health };
 }
 

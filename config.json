@@ -27,6 +27,7 @@
     "consorzio": { "attivo": true, "soloPC": true, "_nota": "Blocca i server di GitHub (403): si legge solo da un PC di casa", "base": "https://www.consorzioimmobiliare.com", "comune": "Novara", "maxPagine": 10 },
     "artekasa": { "attivo": true, "tipo": "gestim", "agenzia": "Artekasa Immobiliare", "pagina": "https://www.artekasaimmobiliare.it/vendita-appartamenti-novara-bilocali-trilocali-quadrilocali-pentalocali-attici-novara", "comune": "Novara", "maxPagine": 10 },
     "arelli": { "attivo": true, "tipo": "getrix", "agenzia": "Arelli Real Estate", "pagina": "https://www.arellirealestate.com/web/immobili.asp?tipo_contratto=V&language=ita&pagref=104112", "comune": "Novara", "maxPagine": 10 },
+    "avvisi": { "attivo": true, "_nota": "Avvisi email dei portali letti dallo script Gmail (segreto ALERTS_URL)", "soloNovara": true },
     "instagram": {
       "attivo": false,
       "_nota": "Metti attivo: true dopo aver impostato IG_USER_ID e IG_ACCESS_TOKEN (README, sezione Instagram)",
