@@ -81,9 +81,12 @@ export async function run({ notify = true } = {}) {
   // Novità da notificare: annunci che rispettano il filtro e non sono mai stati notificati,
   // oppure già notificati ma con un ribasso di prezzo.
   const notified = new Map((db.notified ?? []).map(n => [n.key, n.price]));
+  // Una sorgente appena aggiunta: i suoi annunci sono già online da tempo, non "nuovi" → nessuna notifica al primo giro.
+  const knownSources = new Set(db.listings.map(l => l.source));
   const fresh = [];
   for (const l of listings.filter(x => x.match)) {
-    if (!notified.has(l.key)) fresh.push([l, 'Nuova casa']);
+    if (!notified.has(l.key) && !knownSources.has(l.source) && !firstRun) log(`  (prima volta per ${l.source}: ${l.key} non notificato)`);
+    else if (!notified.has(l.key)) fresh.push([l, 'Nuova casa']);
     else if (l.price < notified.get(l.key)) fresh.push([l, 'Ribasso']);
     notified.set(l.key, l.price);
   }
