@@ -1,6 +1,9 @@
 {
   "delayMs": 1500,
   "maxNotifichePerGiro": 8,
+  "scadenze": [
+    { "nome": "Token GitHub di cron-job.org", "data": "2027-12-18", "cosa": "Rigenera il token (Actions: Read and write su case-novara) e aggiornalo su cron-job.org" }
+  ],
   "notificaAlPrimoAvvio": false,
   "prefiltro": {
     "_nota": "Solo gli annunci entro questi limiti vengono aperti nel dettaglio (box, stato, descrizione)",

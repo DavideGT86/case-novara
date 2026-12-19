@@ -69,6 +69,18 @@ export async function run({ notify = true } = {}) {
     log(`${problems[src.name] ? '✗' : '✓'} ${src.name}: ${items.length} annunci${problems[src.name] ? ` — ${problems[src.name]}` : ''}`);
   }
 
+  // Promemoria delle scadenze (es. token): notifica a 30, 7 e 1 giorno, una volta per soglia.
+  const reminders = { ...(db.reminders ?? {}) };
+  for (const s of cfg.scadenze ?? []) {
+    const days = Math.ceil((Date.parse(s.data) - Date.now()) / 86400e3);
+    const soglia = [1, 7, 30].find(t => days <= t);
+    const key = `${s.nome}|${s.data}`;
+    if (soglia && reminders[key] !== soglia) {
+      reminders[key] = soglia;
+      await send([{ title: `⏰ ${s.nome}: scade ${days <= 0 ? 'oggi' : `tra ${days} giorni`}`, body: s.cosa ?? '', url: '', tags: 'alarm_clock', priority: '4' }], { dry: !notify, log });
+    }
+  }
+
   const { health, msgs: healthMsgs } = updateHealth(db.health, problems);
   if (healthMsgs.length) await send(healthMsgs.map(m => ({ ...m, tags: 'warning', priority: '5' })), { dry: !notify, log });
 
@@ -129,7 +141,7 @@ export async function run({ notify = true } = {}) {
   await mkdir(new URL('../docs/', import.meta.url), { recursive: true });
   // Cache dei link di tracciamento già risolti (si tengono gli ultimi 3000).
   for (const [k, v] of Object.entries(ctx.cache)) if (v && typeof v === 'object') ctx.cache[k] = Object.fromEntries(Object.entries(v).slice(-3000));
-  await writeFile(DATA, JSON.stringify({ updatedAt: now, filtro: cfg.filtro, health, listings, notified: [...notified].map(([key, price]) => ({ key, price })), runs, cache: ctx.cache }, null, 1));
+  await writeFile(DATA, JSON.stringify({ updatedAt: now, filtro: cfg.filtro, scadenze: cfg.scadenze ?? [], reminders, health, listings, notified: [...notified].map(([key, price]) => ({ key, price })), runs, cache: ctx.cache }, null, 1));
   return { listings, fresh, status, health };
 }
 

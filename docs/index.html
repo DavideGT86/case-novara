@@ -133,6 +133,8 @@
       </div>
     </header>
 
+    <div class="alert" v-if="stale">⚠️ Dati fermi da {{ ago(data.updatedAt) }}: la raccolta automatica non sta girando. Controlla cron-job.org (scadenza del token?) e il tab Actions su GitHub.</div>
+    <div class="alert" v-for="s in scadenzeVicine" :key="s.nome">⏰ {{ s.nome }}: scade {{ s.giorni <= 0 ? 'oggi' : 'tra ' + s.giorni + ' giorni' }} ({{ new Date(s.data).toLocaleDateString('it-IT') }}). {{ s.cosa }}</div>
     <div class="alert" v-for="(h, name) in broken" :key="name">⚠️ {{ name }} non si legge da {{ ago(h.since) }}: {{ h.problem }}</div>
 
     <main>
@@ -219,6 +221,11 @@
           <span>{{ s.name }}</span>
           <span :class="s.ok ? 'ok' : 'ko'">{{ s.text }}</span>
         </div>
+      </div>
+      <div class="box">
+        <h3>Scadenze</h3>
+        <p v-for="s in scadenzeTutte" :key="s.nome"><b>{{ s.nome }}</b>: {{ new Date(s.data).toLocaleDateString('it-IT') }} (tra {{ s.giorni }} giorni)<br>{{ s.cosa }}</p>
+        <p v-if="!scadenzeTutte.length">Nessuna scadenza in config.json.</p>
       </div>
       <div class="box">
         <h3>Filtro delle notifiche</h3>
@@ -510,6 +517,10 @@ createApp({
     });
 
     const isNew = l => Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3;
+    // Avvisi: dati fermi da più di 2 ore, scadenze nei prossimi 30 giorni.
+    const stale = computed(() => loaded.value && data.value.updatedAt && Date.now() - Date.parse(data.value.updatedAt) > 2 * 3600e3);
+    const scadenzeTutte = computed(() => (data.value.scadenze || []).map(s => ({ ...s, giorni: Math.ceil((Date.parse(s.data) - Date.now()) / 86400e3) })));
+    const scadenzeVicine = computed(() => scadenzeTutte.value.filter(s => s.giorni <= 30));
     // Quanto prima l'agenzia ha pubblicato rispetto al portale (misura l'idea di partenza).
     const anticipo = (l, p) => {
       const h = Math.round((Date.parse(p.firstSeen) - Date.parse(l.firstSeen)) / 3600e3);
@@ -519,7 +530,7 @@ createApp({
     };
     return { data, loaded, tab, f, d, showFilters, saved, limit, toast, exported, results, visible, draftCount, agenzie, zoneDisponibili, activeChips,
       openFilters, applyFilters, resetFilters, toggle, saveSearch, applySaved, countFor, newFor, copyLink, useForNotifications, editConfigUrl, describe,
-      broken, sourceStats, describeNotif, isNew, anticipo, statoClasse, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
+      broken, sourceStats, describeNotif, isNew, anticipo, statoClasse, stale, scadenzeTutte, scadenzeVicine, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
   }
 }).mount('#app');
 </script>
