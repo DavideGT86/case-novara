@@ -39,7 +39,7 @@ test('giro completo: primo avvio muto, poi novità, poi guasto e ripristino', as
   const cfgPath = join(dir, 'config.json');
   const cfg = JSON.parse(await readFile(cfgPath, 'utf8'));
   cfg.delayMs = 0;
-  for (const k of ['sim', 'tempocasa', 'malquati']) cfg.sorgenti[k].attivo = false;
+  for (const k of Object.keys(cfg.sorgenti)) if (k !== 'tecnocasa') cfg.sorgenti[k].attivo = false;
   await (await import('node:fs/promises')).writeFile(cfgPath, JSON.stringify(cfg));
   const { run } = await import(pathToFileURL(join(dir, 'src/collect.js')));
   const quiet = { notify: true };

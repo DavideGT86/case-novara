@@ -18,16 +18,33 @@ let verbose = false;
 export const setVerbose = v => { verbose = v; };
 const safe = u => u.replace(/access_token=[^&]+/, 'access_token=***');
 
+// Cookie minimi per i siti che tengono la ricerca in sessione (es. Gestim): passare { jar: new Map() }.
+const cookieHeader = jar => [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+function storeCookies(jar, headers) {
+  const list = headers.getSetCookie?.() ?? [headers.get('set-cookie')].filter(Boolean);
+  for (const c of list) {
+    const [pair] = c.split(';');
+    const i = pair.indexOf('=');
+    if (i > 0) jar.set(pair.slice(0, i).trim(), pair.slice(i + 1).trim());
+  }
+}
+
 export async function getText(url, init = {}, attempt = 1) {
   await polite();
   const t0 = Date.now();
+  const { jar, ...rest } = init;
   let res;
   try {
     res = await fetch(url, {
-      ...init,
+      ...rest,
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { 'User-Agent': UA, 'Accept-Language': 'it-IT,it;q=0.9', ...(init.headers || {}) },
+      headers: {
+        'User-Agent': UA, 'Accept-Language': 'it-IT,it;q=0.9',
+        ...(jar?.size ? { Cookie: cookieHeader(jar) } : {}),
+        ...(rest.headers || {}),
+      },
     });
+    if (jar) storeCookies(jar, res.headers);
   } catch (e) {
     const why = e.name === 'TimeoutError' ? `nessuna risposta in ${TIMEOUT_MS / 1000}s` : e.cause?.code || e.message;
     if (attempt < 2) return getText(url, init, attempt + 1);

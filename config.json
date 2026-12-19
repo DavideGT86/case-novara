@@ -23,6 +23,10 @@
     "sim": { "attivo": true, "soloPC": true, "_nota": "Blocca i server di GitHub (403): si legge solo da un PC di casa", "base": "https://simimmobiliare.it", "citta": "novara" },
     "tempocasa": { "attivo": true, "soloPC": true, "_nota": "Cloudflare blocca i server di GitHub: si legge solo da un PC di casa", "pagina": "https://tempocasa.it/it/vendita/novara/novara", "maxPagine": 20 },
     "malquati": { "attivo": true, "pagina": "https://www.malquati.com/immobili/", "comune": "Novara", "maxPagine": 15 },
+    "concliente": { "attivo": true, "_nota": "10 agenzie: Alfa, Bagnato, Icos, Marchio, Novara Immobiliare, Olivieri, Prospettive Casa, Provinelli, Vercelloni", "pagina": "https://concliente.net/vendita/", "comune": "Novara" },
+    "consorzio": { "attivo": true, "base": "https://www.consorzioimmobiliare.com", "comune": "Novara", "maxPagine": 10 },
+    "artekasa": { "attivo": true, "tipo": "gestim", "agenzia": "Artekasa Immobiliare", "pagina": "https://www.artekasaimmobiliare.it/vendita-appartamenti-novara-bilocali-trilocali-quadrilocali-pentalocali-attici-novara", "comune": "Novara", "maxPagine": 10 },
+    "arelli": { "attivo": true, "tipo": "getrix", "agenzia": "Arelli Real Estate", "pagina": "https://www.arellirealestate.com/web/immobili.asp?tipo_contratto=V&language=ita&pagref=104112", "comune": "Novara", "maxPagine": 10 },
     "instagram": {
       "attivo": false,
       "_nota": "Metti attivo: true dopo aver impostato IG_USER_ID e IG_ACCESS_TOKEN (README, sezione Instagram)",

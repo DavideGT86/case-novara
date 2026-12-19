@@ -11,8 +11,14 @@ import * as sim from './sources/sim.js';
 import * as tempocasa from './sources/tempocasa.js';
 import * as malquati from './sources/malquati.js';
 import * as instagram from './sources/instagram.js';
+import * as concliente from './sources/concliente.js';
+import * as consorzio from './sources/consorzio.js';
+import * as gestim from './sources/gestim.js';
+import * as getrix from './sources/getrix.js';
 
-const SOURCES = [tecnocasa, sim, tempocasa, malquati, instagram];
+// Lettori disponibili. In config.json ogni sorgente usa il lettore col suo nome,
+// oppure quello indicato in "tipo" (es. "artekasa": { "tipo": "gestim", ... }).
+const READERS = Object.fromEntries([tecnocasa, sim, tempocasa, malquati, instagram, concliente, consorzio, gestim, getrix].map(m => [m.name, m]));
 const DATA = new URL('../docs/data.json', import.meta.url);
 const log = (...a) => console.log(...a);
 
@@ -31,8 +37,11 @@ export async function run({ notify = true } = {}) {
   const seenNow = new Map();
   const problems = {};
 
-  for (const src of SOURCES) {
-    const sc = cfg.sorgenti[src.name];
+  for (const [key, conf] of Object.entries(cfg.sorgenti)) {
+    const reader = READERS[conf.tipo ?? key];
+    if (!reader) { log(`? ${key}: lettore "${conf.tipo ?? key}" sconosciuto`); continue; }
+    const src = { name: key, collect: reader.collect };
+    const sc = { ...conf, sigla: key };
     if (!sc?.attivo) continue;
     if (sc.soloPC && process.env.CI) { log(`- ${src.name}: saltato su GitHub (solo dal PC)`); continue; }
     const t0 = Date.now();

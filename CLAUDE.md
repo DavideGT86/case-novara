@@ -14,6 +14,9 @@ Struttura dei siti (verificata il 19/12/2026):
 - Tempocasa: `/it/vendita/novara/novara?page=N`, card `<div class="foto-card-container">`; dettaglio JSON-LD `RealEstateListing`. Box solo nella descrizione.
 - Malquati: `/immobili/?pg=N`, link `/immobile/<id>-vendita-<Tipo>-<Comune>-<rif>`; dettaglio `.title-detail-immobile`, `.price`, `.content-text`, etichette "Superficie/Locali/Condizioni".
 
+- Concliente (10 agenzie): una sola pagina `/vendita/` (~2,8 MB) con blocchi `.mk-text-block` (logo agenzia, "Comune | Zona", "Tipo - NNmq", `RIF.`, estratto, prezzo). Solo gli immobili in evidenza hanno una scheda: si usano i dati dell'elenco.
+- Consorzio Immobiliare: POST `/ajax.html?azi=Archivio&lin=it&n=N` con i parametri di ricerca (`Src_Li_Tip=V`); card complete (prezzo, m², locali, box). Non inviare i campi anti-bot del form (`T_EField`, `H_UField`).
+- Lettori generici in config con `"tipo"`: `gestim` (es. Artekasa: link `/i-<id>-vendita-<n>-locali-<comune>-…/`, pagine AJAX `immobili_elenco_dettaglio.php?p=N` con cookie di sessione, scheda "Etichetta: valore") e `getrix` (es. Arelli: `immobili.asp?...&num_page=N`, scheda "Prezzo € …", "Comune …", "Vani …", "Condizioni …").
 - Instagram: Graph API `business_discovery.username(<account>){media{caption,permalink,timestamp,media_type,media_url,thumbnail_url}}` con `IG_USER_ID`/`IG_ACCESS_TOKEN` (segreti GitHub). Parsing delle didascalie in `parseCaption`. Mai stampare il token.
 
 Quando un lettore si rompe: apri il sito, guarda cosa è cambiato, aggiorna parser e test in `test/sources.test.js`, poi `npm test`.

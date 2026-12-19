@@ -8,6 +8,12 @@ Il tuo "immobiliare.it personale": ogni 30 minuti legge gli annunci **direttamen
 | SIM Immobiliare | API WordPress `/wp-json/wp/v2/properties` | campi strutturati |
 | Tempocasa | elenco HTML `?page=N` + JSON-LD nella scheda | dalla descrizione |
 | Malquati | elenco HTML `?pg=N` + tabella "Dettagli Principali" | condizioni strutturate, box dalla descrizione |
+| Concliente (10 agenzie: Alfa, Bagnato, Icos, Marchio, Novara Immobiliare, Olivieri, Prospettive Casa, Provinelli, Vercelloni) | una pagina con tutti gli immobili | dall'inizio della descrizione |
+| Consorzio Immobiliare | elenco AJAX con card complete | box strutturato, stato dalla descrizione |
+| Artekasa | lettore **Gestim** (riusabile per altre agenzie Gestim) | campi "Box:", stato dalla descrizione |
+| Arelli Real Estate | lettore **Getrix** (riusabile per altre agenzie Getrix) | "Condizioni", box dalla descrizione |
+
+Per aggiungere un'altra agenzia che usa Gestim o Getrix basta una riga in `config.json` con `"tipo": "gestim"` o `"tipo": "getrix"`.
 
 ## 1. Provalo sul PC (5 minuti)
 
