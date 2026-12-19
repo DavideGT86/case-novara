@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Case Novara">
+<meta name="theme-color" content="#14532d">
+<title>Case Novara</title>
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<style>
+  :root { --ink:#1b1f1c; --muted:#5d665f; --line:#e3e7e3; --bg:#f6f7f5; --card:#fff; --accent:#14532d; --new:#b45309; --ok:#15803d; --warn:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e8ece8; --muted:#9aa49c; --line:#2b312d; --bg:#111412; --card:#1a1f1c; --accent:#4ade80; --new:#fbbf24; --ok:#4ade80; --warn:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+  header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  h1 { font-size:20px; margin:0; }
+  .sub { color:var(--muted); font-size:13px; }
+  .bar { display:flex; gap:8px; margin-top:8px; overflow-x:auto; }
+  button, select, input { font:inherit; color:inherit; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:12px 16px; padding:12px 14px; display:grid; gap:10px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row label { color:var(--muted); font-size:13px; min-width:64px; }
+  .row input[type=number], .row input[type=text] { width:110px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+  .row input[type=text] { flex:1; min-width:160px; }
+  .alert { margin:12px 16px; padding:10px 14px; border-radius:12px; border:1px solid var(--warn); color:var(--warn); font-size:14px; }
+  main { padding: 0 16px 24px; display:grid; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:grid; grid-template-columns: 112px 1fr; text-decoration:none; color:inherit; }
+  .card.off { opacity:.5; }
+  .card img, .card .noimg { width:112px; height:100%; min-height:112px; object-fit:cover; background:var(--line); }
+  .body { padding:10px 12px; display:grid; gap:3px; min-width:0; }
+  .price { font-size:18px; font-weight:700; }
+  .was { color:var(--muted); text-decoration:line-through; font-weight:400; font-size:13px; margin-left:6px; }
+  .t { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .meta { color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:2px; }
+  .tag { font-size:12px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .tag.new { border-color:var(--new); color:var(--new); font-weight:600; }
+  .tag.good { border-color:var(--ok); color:var(--ok); }
+  .tag.bad { border-color:var(--warn); color:var(--warn); }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  footer { color:var(--muted); font-size:12px; padding: 0 16px 24px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Case Novara</h1>
+    <div class="sub">{{ shown.length }} case · aggiornato {{ ago(data.updatedAt) }}</div>
+    <div class="bar">
+      <button class="chip" :class="{on: f.soloFiltro}" @click="f.soloFiltro = !f.soloFiltro">Il mio filtro</button>
+      <button class="chip" :class="{on: f.soloNuove}" @click="f.soloNuove = !f.soloNuove">Nuove 48h</button>
+      <button class="chip" :class="{on: showPanel}" @click="showPanel = !showPanel">Filtri</button>
+      <select class="chip" v-model="f.ordine">
+        <option value="nuove">Più recenti</option>
+        <option value="prezzo">Prezzo ↑</option>
+        <option value="mq">€/m² ↑</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="alert" v-for="(h, name) in broken" :key="name">⚠️ Il lettore <b>{{ name }}</b> non funziona da {{ ago(h.since) }}: {{ h.problem }}</div>
+
+  <section class="panel" v-if="showPanel">
+    <div class="row"><label>Prezzo</label><input type="number" step="5000" v-model.number="f.prezzoMin" placeholder="min"> – <input type="number" step="5000" v-model.number="f.prezzoMax" placeholder="max"></div>
+    <div class="row"><label>Locali</label><button v-for="n in [1,2,3,4,5]" :key="n" class="chip" :class="{on: f.locali.includes(n)}" @click="toggle(f.locali, n)">{{ n }}{{ n === 5 ? '+' : '' }}</button></div>
+    <div class="row"><label>Garage</label>
+      <button class="chip" :class="{on: f.garage==='si'}" @click="f.garage='si'">Sì</button>
+      <button class="chip" :class="{on: f.garage==='forse'}" @click="f.garage='forse'">Sì o da verificare</button>
+      <button class="chip" :class="{on: f.garage==='tutti'}" @click="f.garage='tutti'">Indifferente</button>
+    </div>
+    <div class="row"><label>Stato</label>
+      <button class="chip" :class="{on: f.stato==='buono'}" @click="f.stato='buono'">Buono o ristrutturato</button>
+      <button class="chip" :class="{on: f.stato==='tutti'}" @click="f.stato='tutti'">Qualsiasi</button>
+    </div>
+    <div class="row"><label>Zona</label><input type="text" v-model="f.zona" placeholder="es. Sant'Agabio, centro, Veveri"></div>
+    <div class="row"><label>Agenzie</label><button v-for="s in sources" :key="s" class="chip" :class="{on: !f.escluse.includes(s)}" @click="toggle(f.escluse, s)">{{ s }}</button></div>
+    <div class="row"><label></label><button class="chip" :class="{on: f.ancheVendute}" @click="f.ancheVendute = !f.ancheVendute">Mostra anche quelle non più online</button></div>
+  </section>
+
+  <main>
+    <a v-for="l in shown" :key="l.key" class="card" :class="{off: !l.active}" :href="l.url" target="_blank" rel="noopener">
+      <img v-if="l.image" :src="l.image" loading="lazy" alt="">
+      <div v-else class="noimg"></div>
+      <div class="body">
+        <div class="price">{{ eur(l.price) }}<span class="was" v-if="l.priceBefore">{{ eur(l.priceBefore) }}</span></div>
+        <div class="t">{{ cap(l.title) }} · {{ l.rooms ?? '?' }} locali · {{ l.sqm ?? '?' }} m²</div>
+        <div class="meta">{{ l.address || l.zona }}</div>
+        <div class="meta">{{ l.agency }}</div>
+        <div class="tags">
+          <span class="tag new" v-if="isNew(l)">Nuova</span>
+          <span class="tag" :class="l.garage===1 ? 'good' : l.garage===0 ? 'bad' : ''">{{ l.garage===1 ? (l.garageInfo || 'Garage') : l.garage===0 ? 'Senza garage' : 'Garage ?' }}</span>
+          <span class="tag" v-if="l.state" :class="/ristrutturare/.test(l.state) ? 'bad' : 'good'">{{ cap(l.state) }}</span>
+          <span class="tag" v-if="!l.active">Non più online</span>
+          <span class="tag">vista {{ ago(l.firstSeen) }}</span>
+        </div>
+      </div>
+    </a>
+    <div class="empty" v-if="!shown.length">{{ loaded ? 'Nessuna casa con questi filtri.' : 'Caricamento…' }}</div>
+  </main>
+  <footer>Dati letti direttamente dai siti delle agenzie. Tocca una casa per aprire l'annuncio originale.</footer>
+</div>
+
+<script>
+const { createApp, reactive, ref, computed, watch } = Vue;
+const KEY = 'case-novara-filtri-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } };
+
+createApp({
+  setup() {
+    const data = ref({ listings: [], health: {}, updatedAt: null });
+    const loaded = ref(false);
+    const showPanel = ref(false);
+    const f = reactive(Object.assign({ soloFiltro: true, soloNuove: false, ordine: 'nuove', prezzoMin: 85000, prezzoMax: 120000, locali: [2], garage: 'si', stato: 'buono', zona: '', escluse: [], ancheVendute: false }, load() || {}));
+    watch(f, v => { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} }, { deep: true });
+
+    fetch('data.json?t=' + Date.now()).then(r => r.json()).then(d => {
+      data.value = d;
+      if (!load() && d.filtro) Object.assign(f, { prezzoMin: d.filtro.prezzoMin, prezzoMax: d.filtro.prezzoMax, locali: d.filtro.locali });
+    }).finally(() => loaded.value = true);
+
+    const OK_STATI = ['ottimo', 'buono', 'ristrutturato', 'nuovo', 'abitabile'];
+    const isNew = l => Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3;
+    const sources = computed(() => [...new Set(data.value.listings.map(l => l.source))]);
+    const broken = computed(() => Object.fromEntries(Object.entries(data.value.health || {}).filter(([, h]) => h.alerted)));
+
+    const shown = computed(() => {
+      let L = data.value.listings.filter(l => f.ancheVendute || l.active);
+      L = L.filter(l => !f.escluse.includes(l.source));
+      if (f.soloNuove) L = L.filter(isNew);
+      if (f.soloFiltro) {
+        L = L.filter(l => (!f.prezzoMin || l.price >= f.prezzoMin) && (!f.prezzoMax || l.price <= f.prezzoMax));
+        if (f.locali.length) L = L.filter(l => f.locali.includes(Math.min(l.rooms ?? 0, 5)));
+        if (f.garage === 'si') L = L.filter(l => l.garage === 1);
+        if (f.garage === 'forse') L = L.filter(l => l.garage !== 0);
+        if (f.stato === 'buono') L = L.filter(l => OK_STATI.some(s => (l.state || '').includes(s)) && !/ristrutturare/.test(l.state || ''));
+        const z = f.zona.trim().toLowerCase();
+        if (z) { const parts = z.split(',').map(s => s.trim()).filter(Boolean); L = L.filter(l => parts.some(p => `${l.zona} ${l.address} ${l.description}`.toLowerCase().includes(p))); }
+      }
+      const by = { nuove: (a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || ''), prezzo: (a, b) => (a.price ?? 1e12) - (b.price ?? 1e12), mq: (a, b) => (a.price / (a.sqm || 1e9)) - (b.price / (b.sqm || 1e9)) };
+      return [...L].sort(by[f.ordine]);
+    });
+
+    const toggle = (arr, v) => { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
+    const eur = n => n == null ? 'Prezzo ?' : n.toLocaleString('it-IT') + ' €';
+    const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const ago = iso => {
+      if (!iso) return '—';
+      const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+      if (m < 60) return `${Math.max(m, 1)} min fa`;
+      if (m < 1440) return `${Math.round(m / 60)} h fa`;
+      return `${Math.round(m / 1440)} g fa`;
+    };
+    return { data, loaded, f, shown, sources, broken, showPanel, toggle, eur, cap, ago, isNew };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

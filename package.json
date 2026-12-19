@@ -1,0 +1,14 @@
+{
+  "name": "case-novara",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Aggregatore personale di annunci immobiliari letti direttamente dai siti delle agenzie di Novara",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "collect": "node src/collect.js",
+    "dry": "node src/collect.js --no-notify",
+    "serve": "node src/serve.js",
+    "test": "node --test test/*.test.js"
+  }
+}

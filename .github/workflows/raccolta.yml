@@ -1,0 +1,36 @@
+name: Raccolta annunci
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # ogni 30 minuti (GitHub può ritardare di qualche minuto)
+  workflow_dispatch: {}       # avvio a mano dal tab Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: raccolta
+  cancel-in-progress: false
+
+jobs:
+  raccolta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Raccogli e notifica
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: node src/collect.js
+      - name: Salva i dati
+        run: |
+          git config user.name "raccolta-bot"
+          git config user.email "raccolta-bot@users.noreply.github.com"
+          git add docs/data.json
+          git diff --cached --quiet || (git commit -m "Dati $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
