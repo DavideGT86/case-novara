@@ -29,18 +29,6 @@
    "fails": 0,
    "alerted": false
   },
-  "sim": {
-   "fails": 1,
-   "alerted": false,
-   "problem": "errore: HTTP 403 su https://simimmobiliare.it/wp-json/wp/v2/properties?per_page=100&page=1&_fields=id,date,modified,link,title,content,property_meta,class_list,yoast_head_json — <html> <head> <title>Error 403 Forbidden</title> </head> <body> <h1>403 Forbidden</h1> </body> </html> ",
-   "since": "2026-12-19T18:01:02.995Z"
-  },
-  "tempocasa": {
-   "fails": 1,
-   "alerted": false,
-   "problem": "errore: HTTP 403 su https://tempocasa.it/it/vendita/novara/novara — <!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta nam",
-   "since": "2026-12-19T18:01:02.996Z"
-  },
   "malquati": {
    "fails": 0,
    "alerted": false

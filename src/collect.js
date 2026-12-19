@@ -34,6 +34,7 @@ export async function run({ notify = true } = {}) {
   for (const src of SOURCES) {
     const sc = cfg.sorgenti[src.name];
     if (!sc?.attivo) continue;
+    if (sc.soloPC && process.env.CI) { log(`- ${src.name}: saltato su GitHub (solo dal PC)`); continue; }
     const t0 = Date.now();
     log(`… ${src.name}`);
     let items = [];

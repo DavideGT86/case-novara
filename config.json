@@ -20,8 +20,8 @@
   },
   "sorgenti": {
     "tecnocasa": { "attivo": true, "pagine": ["https://www.tecnocasa.it/annunci/immobili/piemonte/novara/novara.html"] },
-    "sim": { "attivo": true, "base": "https://simimmobiliare.it", "citta": "novara" },
-    "tempocasa": { "attivo": true, "pagina": "https://tempocasa.it/it/vendita/novara/novara", "maxPagine": 20 },
+    "sim": { "attivo": true, "soloPC": true, "_nota": "Blocca i server di GitHub (403): si legge solo da un PC di casa", "base": "https://simimmobiliare.it", "citta": "novara" },
+    "tempocasa": { "attivo": true, "soloPC": true, "_nota": "Cloudflare blocca i server di GitHub: si legge solo da un PC di casa", "pagina": "https://tempocasa.it/it/vendita/novara/novara", "maxPagine": 20 },
     "malquati": { "attivo": true, "pagina": "https://www.malquati.com/immobili/", "comune": "Novara", "maxPagine": 15 },
     "instagram": {
       "attivo": false,
