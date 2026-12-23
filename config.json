@@ -13,7 +13,7 @@
   },
   "filtro": {
     "prezzoMin": 85000,
-    "prezzoMax": 120000,
+    "prezzoMax": 125000,
     "locali": [2],
     "garageObbligatorio": true,
     "accettaGarageSconosciuto": false,
