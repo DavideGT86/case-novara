@@ -33,8 +33,8 @@
     "arelli": { "attivo": true, "tipo": "getrix", "agenzia": "Arelli Real Estate", "pagina": "https://www.arellirealestate.com/web/immobili.asp?tipo_contratto=V&language=ita&pagref=104112", "comune": "Novara", "maxPagine": 10 },
     "avvisi": { "attivo": true, "_nota": "Avvisi email dei portali letti dallo script Gmail (segreto ALERTS_URL)", "soloNovara": true },
     "instagram": {
-      "attivo": false,
-      "_nota": "Metti attivo: true dopo aver impostato IG_USER_ID e IG_ACCESS_TOKEN (README, sezione Instagram)",
+      "attivo": true,
+      "_nota": "Segreti GitHub IG_USER_ID e IG_ACCESS_TOKEN; token a 60 giorni (vedi scadenze)",
       "versioneApi": "v27.0",
       "giorni": 45,
       "postPerAccount": 30,
