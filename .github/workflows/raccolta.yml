@@ -21,17 +21,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Raccogli e notifica
+      - name: Raccogli, notifica e salva
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           ALERTS_URL: ${{ secrets.ALERTS_URL }}
           PAGE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: node src/collect.js
-      - name: Salva i dati
         run: |
           git config user.name "raccolta-bot"
           git config user.email "raccolta-bot@users.noreply.github.com"
-          git add docs/data.json
-          git diff --cached --quiet || (git commit -m "Dati $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+          # Anche il PC di casa pubblica docs/data.json: se nel frattempo è arrivato un suo giro,
+          # si riparte dai dati aggiornati invece di sovrascriverli (massimo 3 tentativi).
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node src/collect.js
+            git add docs/data.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "Dati $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push -q origin HEAD:main && exit 0
+            echo "push rifiutato (giro del PC appena pubblicato?), riprovo"
+          done
+          exit 1

@@ -106,3 +106,22 @@ In `config.json` → `filtro` (vale per le notifiche). La pagina ha in più filt
 ## Aggiungere un'agenzia
 
 Crea `src/sources/<nome>.js` con `export const name` e `export async function collect(cfg, ctx)` che restituisce annunci nel formato comune (`key, source, agency, title, zona, address, price, rooms, sqm, garage (1/0/null), state, description, url, image, publishedAt`). Aggiungila a `SOURCES` in `src/collect.js` e a `config.json`, poi scrivi un test in `test/`.
+
+## Raccolta dal PC di casa (Tempocasa, SIM, Consorzio)
+
+Questi tre siti bloccano i server di GitHub, quindi li legge il PC di casa ogni ora (mentre è acceso).
+Serve Git e Node 20+ (`winget install Git.Git` e `winget install OpenJS.NodeJS.LTS`). Poi, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/DavideGT86/case-novara/main/pc/installa.ps1 | iex
+```
+
+Lo script scarica il progetto in `%USERPROFILE%\case-novara`, chiede l'argomento ntfy (finisce in `pc\pc.env`, non va su GitHub),
+fa un giro di prova e crea l'attività pianificata **Case Novara**. Log: `pc\raccolta.log`.
+Per toglierla: `Unregister-ScheduledTask -TaskName 'Case Novara'`.
+
+## Preferiti e "Non mi interessa"
+
+Su ogni casa ci sono la stella e l'occhio barrato. Le case segnate "Non mi interessa" spariscono dai risultati;
+l'etichetta *Senza "Non mi interessa"* in alto le rimette tutte. I preferiti sono nella scheda **Preferiti**.
+I segni restano sul telefono (nel browser), non su GitHub.

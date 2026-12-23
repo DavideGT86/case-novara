@@ -71,3 +71,9 @@ test('"venduto completo di arredo" resta un annuncio, i mq del deposito non sono
   const q = parseCaption('Quadrilocale in centro storico a Novara con box. Ampio deposito di 43 mq con bagno. RIF. T4127');
   assert.deepEqual([q.rooms, q.sqm, q.rif, q.zona], [4, null, 'T4127', 'Novara, Centro Storico']);
 });
+
+test('zona dagli hashtag', () => {
+  const p = parseCaption('🏡 Trilocale con box, 99.000 €\n#Tempocasa #Novara #SanPaolo #trilocale');
+  assert.equal(p.zona, 'Novara, San Paolo');
+  assert.equal(parseCaption('Bilocale 95.000 € #novara #santandrea').zona, "Novara, Sant'Andrea");
+});

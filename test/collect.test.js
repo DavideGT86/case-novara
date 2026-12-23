@@ -77,3 +77,17 @@ test('giro completo: primo avvio muto, poi novità, poi guasto e ripristino', as
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+import { siteTwin } from '../src/collect.js';
+test('post Instagram abbinato all\'annuncio sul sito della stessa agenzia', () => {
+  const ig = { source: 'instagram', agency: 'Instagram @tempocasanovara', price: 125000, rooms: 3, sqm: null };
+  const site = [
+    { key: 'tempocasa:1', source: 'tempocasa', price: 125000, rooms: 3, sqm: 90 },
+    { key: 'tecnocasa:9', source: 'tecnocasa', price: 125000, rooms: 3, sqm: 90 },
+  ];
+  assert.equal(siteTwin(ig, site)?.key, 'tempocasa:1');
+  // due candidati uguali: non si sceglie a caso
+  assert.equal(siteTwin(ig, [...site, { key: 'tempocasa:2', source: 'tempocasa', price: 124000, rooms: 3 }]), null);
+  // senza locali né mq il solo prezzo non basta
+  assert.equal(siteTwin({ ...ig, rooms: null }, site), null);
+});

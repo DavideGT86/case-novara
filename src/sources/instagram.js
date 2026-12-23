@@ -57,7 +57,9 @@ export function parseCaption(caption) {
     if (/(deposit|cantin|magazzin|box|garage|terrazz|giardin|cortil|soffitt|mansard|tavern|portic|lastric)\w*[^.\n]{0,15}$/.test(t.slice(Math.max(0, m.index - 30), m.index))) continue;
     sqm = Number(m[1]); break;
   }
-  const zonaNovara = ZONE_NOVARA.find(z => t.includes(z)) ?? (CENTRO.test(t) ? 'centro' : undefined);
+  // Zona: dal testo, poi dagli hashtag scritti attaccati (#SanPaolo, #SantAndrea), poi "in centro".
+  const tags = new Set([...t.matchAll(/#([\p{L}\d_]+)/gu)].map(m => m[1].replace(/_/g, '')));
+  const zonaNovara = ZONE_NOVARA.find(z => t.includes(z)) ?? ZONE_NOVARA.find(z => tags.has(z.replace(/[\s']/g, ''))) ?? (CENTRO.test(t) ? 'centro' : undefined);
   const comune = /\bnovara\b/.test(t) || zonaNovara ? 'Novara' : ALTRI_COMUNI.find(c => t.includes(c));
   const rif = (raw.match(/\brif\.?\s*:?\s*([A-Z]{1,3}\d{2,5})\b/i) ?? [])[1]?.toUpperCase() ?? null;
   // Un annuncio ha un prezzo, oppure almeno tipologia e (superficie o riferimento): così le battute ("budget di un bilocale") restano fuori.

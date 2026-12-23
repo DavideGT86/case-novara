@@ -49,6 +49,14 @@
   .badge { background:rgba(255,255,255,.92); color:#17201b; font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; }
   .badge.new { background:var(--new); color:#fff; }
   .badge.drop { background:var(--ok); color:#fff; }
+  .badge.no { background:#5f6b64; color:#fff; }
+  .marks { position:absolute; right:8px; top:8px; display:flex; gap:6px; }
+  .mk { width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,.92); color:#17201b; display:grid; place-items:center; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .mk svg { width:19px; height:19px; }
+  .mk.fav { color:#c98a00; }
+  .mk.no { background:#5f6b64; color:#fff; }
+  .card.hid { opacity:.5; }
+  .toast button { background:none; border:none; color:inherit; font-weight:700; text-decoration:underline; margin-left:10px; padding:0; }
   .info { padding:12px 14px 14px; display:grid; gap:4px; }
   .price { font-size:20px; font-weight:800; letter-spacing:-.01em; }
   .was { color:var(--muted); text-decoration:line-through; font-weight:500; font-size:14px; margin-left:8px; }
@@ -138,7 +146,7 @@
     <div class="alert" v-for="(h, name) in broken" :key="name">⚠️ {{ name }} non si legge da {{ ago(h.since) }}: {{ h.problem }}</div>
 
     <main>
-      <a v-for="l in visible" :key="l.key" class="card" :class="{off: !l.active}" :href="l.url" target="_blank" rel="noopener">
+      <a v-for="l in visible" :key="l.key" class="card" :class="{off: !l.active, hid: marks[l.key] === 'no'}" :href="l.url" target="_blank" rel="noopener">
         <div class="ph">
           <img v-if="l.image" :src="l.image" loading="lazy" alt="" referrerpolicy="no-referrer" @error="e => e.target.style.display='none'">
           <div v-else class="noimg">{{ l.agency }}</div>
@@ -146,6 +154,15 @@
             <span class="badge new" v-if="isNew(l)">Nuova</span>
             <span class="badge drop" v-if="l.priceBefore">Ribasso</span>
             <span class="badge" v-if="!l.active">Non più online</span>
+            <span class="badge no" v-if="marks[l.key] === 'no'">Non mi interessa</span>
+          </div>
+          <div class="marks">
+            <button class="mk" :class="{fav: marks[l.key] === 'fav'}" @click.prevent.stop="mark(l, 'fav')" :aria-label="marks[l.key] === 'fav' ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'">
+              <svg viewBox="0 0 24 24" :fill="marks[l.key] === 'fav' ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+            </button>
+            <button class="mk" :class="{no: marks[l.key] === 'no'}" @click.prevent.stop="mark(l, 'no')" :aria-label="marks[l.key] === 'no' ? 'Rimetti tra i risultati' : 'Non mi interessa'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7 1.9 0 3.6-.6 5.1-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
           </div>
         </div>
         <div class="info">
@@ -161,6 +178,7 @@
             <span class="tag" :class="l.garage === 1 ? 'good' : l.garage === 0 ? 'bad' : ''">{{ l.garage === 1 ? (l.garageInfo || 'Box/garage') : l.garage === 0 ? 'Senza box' : 'Box ?' }}</span>
             <span class="tag" v-if="l.state" :class="statoClasse(l) === 'da_ristrutturare' ? 'bad' : 'good'">{{ cap(l.state) }}</span>
             <span class="tag" v-if="l.floor">Piano {{ l.floor }}</span>
+            <span class="tag good" v-if="l.instagram" :title="'Post su Instagram del ' + new Date(l.instagram.publishedAt).toLocaleDateString('it-IT')">{{ suInstagram(l) }}</span>
             <span class="tag" v-for="p in (l.portali || [])" :key="p.key" :title="'Su ' + p.portale + ' dal ' + new Date(p.firstSeen).toLocaleDateString('it-IT')">{{ anticipo(l, p) }}</span>
           </div>
           <div class="agency"><span>{{ l.agency }}</span><span>vista {{ ago(l.firstSeen) }}</span></div>
@@ -204,6 +222,40 @@
       </div>
       <p class="count" v-if="!saved.length" style="text-align:center">Nessuna ricerca salvata.</p>
     </div>
+  </template>
+
+  <!-- ===================== PREFERITI ===================== -->
+  <template v-if="tab === 'preferiti'">
+    <header><h2 style="margin:0;font-size:20px">Preferiti</h2>
+      <div class="row2"><span class="count">{{ preferiti.length }} {{ preferiti.length === 1 ? 'casa' : 'case' }} · {{ nascosteN }} segnate "Non mi interessa"</span>
+        <button class="sort" v-if="nascosteN" @click="mostraNascoste()">Vedi le nascoste</button></div>
+    </header>
+    <main>
+      <a v-for="l in preferiti" :key="l.key" class="card" :class="{off: !l.active}" :href="l.url" target="_blank" rel="noopener">
+        <div class="ph">
+          <img v-if="l.image" :src="l.image" loading="lazy" alt="" referrerpolicy="no-referrer" @error="e => e.target.style.display='none'">
+          <div v-else class="noimg">{{ l.agency }}</div>
+          <div class="badges">
+            <span class="badge drop" v-if="l.priceBefore">Ribasso</span>
+            <span class="badge" v-if="!l.active">Non più online</span>
+          </div>
+          <div class="marks">
+            <button class="mk fav" @click.prevent.stop="mark(l, 'fav')" aria-label="Togli dai preferiti"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
+          </div>
+        </div>
+        <div class="info">
+          <div class="price">{{ eur(l.price) }}<span class="was" v-if="l.priceBefore">{{ eur(l.priceBefore) }}</span></div>
+          <div class="feat">
+            <span><b>{{ cap(l.title) || 'Immobile' }}</b></span>
+            <span v-if="l.rooms">{{ l.rooms }} locali</span>
+            <span v-if="l.sqm">{{ l.sqm }} m²</span>
+          </div>
+          <div class="where">{{ [l.zona, l.address].filter(Boolean).join(' · ') }}</div>
+          <div class="agency"><span>{{ l.agency }}</span><span>vista {{ ago(l.firstSeen) }}</span></div>
+        </div>
+      </a>
+      <div class="empty" v-if="!preferiti.length">Nessun preferito.<br>Tocca la stella su una casa per ritrovarla qui.</div>
+    </main>
   </template>
 
   <!-- ===================== STATO ===================== -->
@@ -292,6 +344,7 @@
       <div class="sec">
         <div class="toggle"><span>Solo con ribasso di prezzo</span><button class="sw" :class="{on: d.ribasso}" @click="d.ribasso = !d.ribasso" aria-label="Solo ribassi"></button></div>
         <div class="toggle"><span>Solo con foto</span><button class="sw" :class="{on: d.conFoto}" @click="d.conFoto = !d.conFoto" aria-label="Solo con foto"></button></div>
+        <div class="toggle"><span>Mostra anche quelle segnate "Non mi interessa"</span><button class="sw" :class="{on: d.ancheNascosti}" @click="d.ancheNascosti = !d.ancheNascosti" aria-label="Mostra anche le case segnate non interessanti"></button></div>
         <div class="toggle"><span>Mostra anche quelle non più online</span><button class="sw" :class="{on: d.ancheOffline}" @click="d.ancheOffline = !d.ancheOffline" aria-label="Mostra non più online"></button></div>
       </div>
     </div>
@@ -302,10 +355,11 @@
 
   <nav>
     <button :class="{on: tab === 'cerca'}" @click="tab = 'cerca'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Cerca</button>
+    <button :class="{on: tab === 'preferiti'}" @click="tab = 'preferiti'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Preferiti</button>
     <button :class="{on: tab === 'salvate'}" @click="tab = 'salvate'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Salvate</button>
     <button :class="{on: tab === 'stato'}" @click="tab = 'stato'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Stato</button>
   </nav>
-  <div class="toast" v-if="toast">{{ toast }}</div>
+  <div class="toast" v-if="toast">{{ toast }}<button v-if="undo" @click="undo()">Annulla</button></div>
 </div>
 
 <script>
@@ -345,7 +399,7 @@ const QUARTIERI = [
   ['lumellogno', 'Lumellogno', ['lumellogno']], ['pagliate', 'Pagliate', ['pagliate']],
 ];
 const DEFAULT = () => ({ testo: '', ordine: 'recenti', tipi: ['appartamento', 'attico'], prezzoMin: 80000, prezzoMax: 120000, locali: [2], mqMin: null, mqMax: null,
-  garage: 'si', stati: ['nuovo', 'ottimo', 'buono'], statoIgnoto: false, zone: [], periodo: 'tutti', escluse: [], ribasso: false, conFoto: false, ancheOffline: false });
+  garage: 'si', stati: ['nuovo', 'ottimo', 'buono'], statoIgnoto: false, zone: [], periodo: 'tutti', escluse: [], ribasso: false, conFoto: false, ancheOffline: false, ancheNascosti: false });
 const EMPTY = () => ({ ...DEFAULT(), tipi: [], prezzoMin: null, prezzoMax: null, locali: [], garage: 'tutti', stati: [] });
 
 // ---------- Classificazione degli annunci ----------
@@ -371,7 +425,13 @@ function statoClasse(l) {
 const testoDi = l => low(`${l.zona} ${l.address} ${l.title} ${l.description}`);
 function zoneDi(l) { const t = testoDi(l); return QUARTIERI.filter(([, , alias]) => alias.some(a => t.includes(a))).map(([id]) => id); }
 
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+// Preferiti e "Non mi interessa": salvati su questo telefono (localStorage), per annuncio.
+const marks = reactive(store.get('cn-segni-v1', {}));
+watch(marks, v => store.set('cn-segni-v1', v), { deep: true });
+
 function matches(l, f, now = Date.now()) {
+  if (!f.ancheNascosti && marks[l.key] === 'no') return false;
   if (!f.ancheOffline && !l.active) return false;
   if (l.dupOf) return false; // stesso immobile già presente dal sito dell'agenzia
   if (f.escluse.includes(l.source)) return false;
@@ -397,7 +457,6 @@ const eur = n => n == null ? 'Prezzo su richiesta' : n.toLocaleString('it-IT') +
 const short = n => n >= 1000 ? Math.round(n / 1000) + 'k' : n;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 const ago = iso => { if (!iso) return '—'; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); if (m < 60) return `${Math.max(m, 1)} min fa`; if (m < 1440) return `${Math.round(m / 60)} h fa`; return `${Math.round(m / 1440)} g fa`; };
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const clone = o => JSON.parse(JSON.stringify(o));
 const fromHash = () => { try { const h = decodeURIComponent(location.hash.slice(1)); return h ? JSON.parse(h) : null; } catch { return null; } };
 
@@ -413,7 +472,21 @@ createApp({
     const limit = ref(30);
     const toast = ref('');
     const exported = ref('');
-    const flash = m => { toast.value = m; setTimeout(() => toast.value = '', 2200); };
+    const undo = ref(null);
+    let toastTimer;
+    const flash = (m, onUndo = null) => { toast.value = m; undo.value = onUndo; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.value = ''; undo.value = null; }, onUndo ? 4500 : 2200); };
+    // Stella e "Non mi interessa" si escludono: segnare uno toglie l'altro; ritoccare lo stesso lo toglie.
+    const mark = (l, kind) => {
+      const before = marks[l.key];
+      if (before === kind) delete marks[l.key]; else marks[l.key] = kind;
+      const restore = () => { if (before) marks[l.key] = before; else delete marks[l.key]; toast.value = ''; undo.value = null; };
+      if (marks[l.key] === 'no') flash('Nascosta: non la vedrai più nei risultati', restore);
+      else if (marks[l.key] === 'fav') flash('Aggiunta ai preferiti');
+      else flash(kind === 'no' ? 'Di nuovo tra i risultati' : 'Tolta dai preferiti');
+    };
+    const preferiti = computed(() => data.value.listings.filter(l => marks[l.key] === 'fav').sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || '')));
+    const nascosteN = computed(() => Object.values(marks).filter(v => v === 'no').length);
+    const mostraNascoste = () => { f.ancheNascosti = true; tab.value = 'cerca'; window.scrollTo(0, 0); };
 
     watch(f, v => { store.set('cn-filtri-v2', v); limit.value = 30; history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(v))); }, { deep: true });
     watch(saved, v => store.set('cn-salvate-v1', v), { deep: true });
@@ -458,6 +531,8 @@ createApp({
       if (g.ribasso) add('r', 'Ribassi', x => x.ribasso = false);
       if (g.conFoto) add('cf', 'Con foto', x => x.conFoto = false);
       if (g.ancheOffline) add('o', 'Anche non online', x => x.ancheOffline = false);
+      // Di default le case "Non mi interessa" sono escluse: l'etichetta lo dice e, togliendola, si vedono tutte.
+      if (!g.ancheNascosti && nascosteN.value) add('h', `Senza "Non mi interessa" (${nascosteN.value})`, x => x.ancheNascosti = true);
       return c;
     };
     const activeChips = computed(() => describeChips(f, fn => fn(f)));
@@ -517,6 +592,10 @@ createApp({
     });
 
     const isNew = l => Date.now() - Date.parse(l.firstSeen) < 48 * 3600e3;
+    const suInstagram = l => {
+      const g = Math.round((Date.parse(l.firstSeen) - Date.parse(l.instagram.publishedAt)) / 86400e3);
+      return g >= 1 ? `Su Instagram ${g} g prima` : 'Anche su Instagram';
+    };
     // Avvisi: dati fermi da più di 2 ore, scadenze nei prossimi 30 giorni.
     const stale = computed(() => loaded.value && data.value.updatedAt && Date.now() - Date.parse(data.value.updatedAt) > 2 * 3600e3);
     const scadenzeTutte = computed(() => (data.value.scadenze || []).map(s => ({ ...s, giorni: Math.ceil((Date.parse(s.data) - Date.now()) / 86400e3) })));
@@ -528,9 +607,9 @@ createApp({
       if (h >= 1) return `Su ${p.portale} ${h} h dopo`;
       return `Anche su ${p.portale}`;
     };
-    return { data, loaded, tab, f, d, showFilters, saved, limit, toast, exported, results, visible, draftCount, agenzie, zoneDisponibili, activeChips,
+    return { marks, mark, undo, preferiti, nascosteN, mostraNascoste, data, loaded, tab, f, d, showFilters, saved, limit, toast, exported, results, visible, draftCount, agenzie, zoneDisponibili, activeChips,
       openFilters, applyFilters, resetFilters, toggle, saveSearch, applySaved, countFor, newFor, copyLink, useForNotifications, editConfigUrl, describe,
-      broken, sourceStats, describeNotif, isNew, anticipo, statoClasse, stale, scadenzeTutte, scadenzeVicine, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
+      broken, sourceStats, describeNotif, isNew, suInstagram, anticipo, statoClasse, stale, scadenzeTutte, scadenzeVicine, eur, cap, ago, TIPI, STATI, PERIODI, PREZZI, MQ };
   }
 }).mount('#app');
 </script>
