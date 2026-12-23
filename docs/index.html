@@ -376,6 +376,7 @@ const STATI = [
   { id: 'nuovo', label: 'Nuovo' }, { id: 'ottimo', label: 'Ottimo / ristrutturato' },
   { id: 'buono', label: 'Buono / abitabile' }, { id: 'da_ristrutturare', label: 'Da ristrutturare' },
 ];
+const NOMI = { avvisi: 'Portali (avvisi)', sim: 'SIM', lacitta: 'La Città', mondocasa: 'Mondocasa', remax: 'RE/MAX' };
 const PERIODI = [ { id: 'tutti', label: 'Qualsiasi' }, { id: '1', label: 'Ultime 24 h' }, { id: '3', label: 'Ultimi 3 giorni' }, { id: '7', label: 'Ultima settimana' } ];
 const PREZZI = [30000, 50000, 60000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 150000, 175000, 200000, 250000, 300000, 400000, 500000];
 const MQ = [30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 200];
@@ -508,7 +509,7 @@ createApp({
     const agenzie = computed(() => {
       const m = new Map();
       for (const l of all.value.filter(x => x.active)) m.set(l.source, (m.get(l.source) || 0) + 1);
-      return [...m].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n, label: id === 'avvisi' ? 'Portali (avvisi)' : cap(id) }));
+      return [...m].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n, label: NOMI[id] || cap(id) }));
     });
     const zoneDisponibili = computed(() => {
       const base = all.value.filter(x => x.active);

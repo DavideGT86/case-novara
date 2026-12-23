@@ -16,11 +16,16 @@ import * as concliente from './sources/concliente.js';
 import * as consorzio from './sources/consorzio.js';
 import * as gestim from './sources/gestim.js';
 import * as getrix from './sources/getrix.js';
+import * as houzez from './sources/houzez.js';
+import * as novaria from './sources/novaria.js';
+import * as lacitta from './sources/lacitta.js';
+import * as mondocasa from './sources/mondocasa.js';
+import * as remax from './sources/remax.js';
 import * as avvisi from './sources/avvisi.js';
 
 // Lettori disponibili. In config.json ogni sorgente usa il lettore col suo nome,
 // oppure quello indicato in "tipo" (es. "artekasa": { "tipo": "gestim", ... }).
-const READERS = Object.fromEntries([tecnocasa, sim, tempocasa, malquati, instagram, concliente, consorzio, gestim, getrix, avvisi].map(m => [m.name, m]));
+const READERS = Object.fromEntries([tecnocasa, sim, tempocasa, malquati, instagram, concliente, consorzio, gestim, getrix, houzez, novaria, lacitta, mondocasa, remax, avvisi].map(m => [m.name, m]));
 const KEEP_DAYS = Object.fromEntries(Object.values(READERS).filter(m => m.keepDays).map(m => [m.name, m.keepDays]));
 
 // Stesso immobile su un portale e sul sito di un'agenzia: stessi locali, prezzo entro l'1%, mq entro 3.

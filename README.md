@@ -12,8 +12,13 @@ Il tuo "immobiliare.it personale": ogni 30 minuti legge gli annunci **direttamen
 | Consorzio Immobiliare | elenco AJAX con card complete | box strutturato, stato dalla descrizione |
 | Artekasa | lettore **Gestim** (riusabile per altre agenzie Gestim) | campi "Box:", stato dalla descrizione |
 | Arelli Real Estate | lettore **Getrix** (riusabile per altre agenzie Getrix) | "Condizioni", box dalla descrizione |
+| Passarella, Savasta | lettore **Houzez** (API WordPress, riusabile) | box strutturato, stato dal testo |
+| Novaria | elenco HTML `&pagina=N` + scheda | "Condizioni", box dalla descrizione |
+| La Città Immobiliare | elenco HTML `?page=N` + scheda | "Stato Immobile", box dalla descrizione |
+| Mondocasa | elenco HTML `?p=N` + scheda | "Stato conservazione", box dalla descrizione |
+| RE/MAX (solo appartamenti a Novara) | dati dentro la pagina `?page=N` + scheda | dotazioni e stato della scheda |
 
-Per aggiungere un'altra agenzia che usa Gestim o Getrix basta una riga in `config.json` con `"tipo": "gestim"` o `"tipo": "getrix"`.
+Per aggiungere un'altra agenzia che usa Gestim, Getrix o WordPress con tema Houzez basta una riga in `config.json` con `"tipo": "gestim"`, `"getrix"` o `"houzez"`.
 
 ## 1. Provalo sul PC (5 minuti)
 

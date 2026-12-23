@@ -1,6 +1,8 @@
 // Richieste HTTP gentili (una alla volta, con pausa) e piccoli aiuti per leggere HTML.
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+// Per i siti nuovi ci si presenta per quello che si è. Savasta e Novaria chiudono la connessione a un finto Chrome.
+export const LETTORE = { headers: { 'User-Agent': 'case-novara-reader/1.0' } };
 
 let last = 0;
 let delay = 1500;
@@ -59,8 +61,8 @@ export async function getText(url, init = {}, attempt = 1) {
   return { text: await res.text(), headers: res.headers };
 }
 
-export async function getJson(url) {
-  const { text, headers } = await getText(url, { headers: { Accept: 'application/json' } });
+export async function getJson(url, init = {}) {
+  const { text, headers } = await getText(url, { ...init, headers: { Accept: 'application/json', ...init.headers } });
   return { json: JSON.parse(text), headers };
 }
 

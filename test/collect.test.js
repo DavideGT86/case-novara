@@ -32,7 +32,7 @@ function makeFetch(state) {
 
 test('giro completo: primo avvio muto, poi novità, poi guasto e ripristino', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'case-'));
-  await cp(new URL('..', import.meta.url), dir, { recursive: true, filter: s => !s.includes('/docs/data.json') && !s.includes('node_modules') });
+  await cp(new URL('..', import.meta.url), dir, { recursive: true, filter: s => !/[\\/]docs[\\/]data\.json$/.test(s) && !s.includes('node_modules') });
   const state = { sent: [], estates: [tcEstate(1, 99000), tcEstate(2, 200000)] };
   globalThis.fetch = makeFetch(state);
   process.env.NTFY_TOPIC = 'test-topic';

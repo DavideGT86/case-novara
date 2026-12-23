@@ -31,6 +31,12 @@
     "consorzio": { "attivo": true, "soloPC": true, "_nota": "Blocca i server di GitHub (403): si legge solo da un PC di casa", "base": "https://www.consorzioimmobiliare.com", "comune": "Novara", "maxPagine": 10 },
     "artekasa": { "attivo": true, "tipo": "gestim", "agenzia": "Artekasa Immobiliare", "pagina": "https://www.artekasaimmobiliare.it/vendita-appartamenti-novara-bilocali-trilocali-quadrilocali-pentalocali-attici-novara", "comune": "Novara", "maxPagine": 10 },
     "arelli": { "attivo": true, "tipo": "getrix", "agenzia": "Arelli Real Estate", "pagina": "https://www.arellirealestate.com/web/immobili.asp?tipo_contratto=V&language=ita&pagref=104112", "comune": "Novara", "maxPagine": 10 },
+    "passarella": { "attivo": true, "tipo": "houzez", "agenzia": "Passarella Immobiliare", "base": "https://passarellaimmobiliare.com" },
+    "savasta": { "attivo": true, "tipo": "houzez", "agenzia": "Savasta Immobiliare", "base": "https://savastaimmobiliare.it", "comuni": ["novara", "lumellogno"] },
+    "novaria": { "attivo": true, "pagina": "https://novariaimmobiliare.it/immobili/?contratto=vendita-residenziale", "maxPagine": 10 },
+    "lacitta": { "attivo": true, "pagina": "https://www.lacittaimmobiliare.it/annunci", "maxPagine": 15 },
+    "mondocasa": { "attivo": true, "pagina": "https://www.mondocasaitalia.it/p/gli-immobili.html", "maxPagine": 10 },
+    "remax": { "attivo": true, "_nota": "Solo appartamenti a Novara (tutte le agenzie RE/MAX)", "pagina": "https://www.remax.it/vendita-appartamenti/novara", "maxPagine": 10 },
     "avvisi": { "attivo": true, "_nota": "Avvisi email dei portali letti dallo script Gmail (segreto ALERTS_URL)", "soloNovara": true },
     "instagram": {
       "attivo": true,
