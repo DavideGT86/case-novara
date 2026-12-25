@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { updateHealth } from '../src/health.js';
+import { motivoToken } from '../src/sources/instagram.js';
 import { getText, setDelay } from '../src/http.js';
 
 const ORA = 3600e3;
@@ -49,4 +50,14 @@ test('il consiglio di rinnovare il token solo per il token Instagram', () => {
   const corpo = p => updateHealth(updateHealth({}, { x: p }).health, { x: p }).msgs[0].body;
   assert.match(corpo('errore: token Instagram non valido o scaduto: rigeneralo'), /rinnovato il token/);
   assert.match(corpo("errore: Unexpected token '<' is not valid JSON"), /sito è cambiato/);
+});
+
+test('instagram: motivo del rifiuto del token, senza mostrare la risposta grezza', () => {
+  const e = m => motivoToken(`HTTP 400 su https://graph.facebook.com/x?access_token=*** — {"error":{"message":"${m}","type":"OAuthException"`);
+  assert.match(e('Error validating access token: Session has expired on Thursday, 24-Dec-26 21:00:00 PST. The current time is'), /scaduto \(Thursday, 24-Dec-26 21:00:00 PST\)/);
+  assert.match(e('Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.'), /annullato da Facebook/);
+  assert.match(e('Error validating access token: You cannot access the app till you log in at www.facebook.com'), /conferma la tua identità/);
+  assert.match(e('(#4) Application request limit reached'), /troppe richieste/);
+  assert.match(e('Altro'), /token Instagram non valido o scaduto/);
+  assert.ok(!/access_token|HTTP/.test(e('Altro')));
 });

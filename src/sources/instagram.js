@@ -102,6 +102,18 @@ export function mapMedia(m, account, opts = {}) {
   };
 }
 
+// Facebook spiega perché rifiuta il token: scaduto da solo o annullato (password, controllo di sicurezza) si risolvono in modo diverso.
+// Si riportano solo frasi nostre, mai la risposta grezza.
+export function motivoToken(msg) {
+  const scaduto = msg.match(/session has expired on (.+?)\.? The current time/i) ?? msg.match(/session has expired on ([^."]+)/i);
+  const perche = scaduto ? `scaduto (${scaduto[1].trim()}): se è durato poche ore non era quello esteso`
+    : /checkpoint|confirm (your|their) identity|log in at www/i.test(msg) ? 'bloccato da Facebook: entra su facebook.com e conferma la tua identità'
+      : /changed (their|your) password|session has been invalidated|security reasons|logged out/i.test(msg) ? 'annullato da Facebook (password cambiata, uscita o controllo di sicurezza)'
+        : /not authorized|has not authorized/i.test(msg) ? "l'app Case Novara non è più autorizzata sull'account"
+          : /request limit|too many calls/i.test(msg) ? null : 'non valido o scaduto';
+  return perche ? `token Instagram ${perche}. Rigeneralo` : 'troppe richieste a Instagram, riprova più tardi';
+}
+
 export async function collect(cfg) {
   const userId = process.env.IG_USER_ID;
   const token = process.env.IG_ACCESS_TOKEN;
@@ -127,7 +139,7 @@ export async function collect(cfg) {
     } catch (e) {
       // Non mostrare mai il token nei log o nelle notifiche.
       const msg = e.message.replace(token, '***');
-      if (/HTTP 400|HTTP 401|HTTP 403/.test(msg) && /access_token|OAuth|190/.test(msg)) throw new Error('token Instagram non valido o scaduto: rigeneralo');
+      if (/HTTP 400|HTTP 401|HTTP 403/.test(msg) && /access_token|OAuth|190/.test(msg)) throw new Error(motivoToken(msg));
       errors.push(`@${account}: ${msg.replace(/access_token=[^&\s]+/, 'access_token=***')}`);
     }
   }
