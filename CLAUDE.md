@@ -5,6 +5,7 @@ Aggregatore personale di annunci immobiliari di Novara. Node ≥20, ES modules, 
 - `src/collect.js`: un giro (sorgenti → unione con `docs/data.json` → filtro → notifiche ntfy → salvataggio).
 - `src/sources/*.js`: un lettore per sito, ognuno esporta `name` e `collect(cfg, ctx)`. `ctx.prev` = annunci del giro prima (per non riaprire i dettagli), `ctx.prefilter(item)` = se vale la pena aprire il dettaglio.
 - `src/health.js`: un problema confermato per 2 giri di fila → notifica ⚠️; al ripristino → ✅. Una sorgente rotta o sospetta non disattiva i suoi annunci.
+- Errori "temporanei" (`e.temporaneo` in `http.js`: rete, 202, 403, 429, 5xx) avvisano solo dopo 12 ore senza letture: Passarella, Savasta e Novaria rifiutano alcuni computer di GitHub (quasi sempre quelli in `us-west-2`) e al giro dopo tornano leggibili.
 - `docs/index.html`: pagina Vue 3 (CDN), legge `docs/data.json`. Pubblicata con GitHub Pages da `/docs`.
 - `.github/workflows/raccolta.yml`: cron ogni 30 min, commit di `docs/data.json`.
 

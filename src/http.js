@@ -9,6 +9,9 @@ let delay = 1500;
 export const setDelay = ms => { delay = ms; };
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Rifiuto o guasto di rete: di solito passa al giro dopo (GitHub cambia computer ogni volta), non vuol dire che il sito è cambiato.
+const temporaneo = msg => Object.assign(new Error(msg), { temporaneo: true });
+
 async function polite() {
   const wait = last + delay - Date.now();
   if (wait > 0) await sleep(wait);
@@ -50,13 +53,16 @@ export async function getText(url, init = {}, attempt = 1) {
   } catch (e) {
     const why = e.name === 'TimeoutError' ? `nessuna risposta in ${TIMEOUT_MS / 1000}s` : e.cause?.code || e.message;
     if (attempt < 2) return getText(url, init, attempt + 1);
-    throw new Error(`${why} su ${safe(url)}`);
+    throw temporaneo(`${why} su ${safe(url)}`);
   }
   if (verbose) console.log(`    ${res.status} ${Date.now() - t0}ms ${safe(url)}`);
   if (res.status >= 500 && attempt < 2) return getText(url, init, attempt + 1);
+  // 202 = pagina di controllo anti-bot al posto del contenuto (Savasta, Novaria): non si aggira, si riprova al giro dopo.
+  if (res.status === 202) throw temporaneo(`il sito ha rifiutato la lettura (HTTP 202) su ${safe(url)}`);
   if (!res.ok) {
     const body = (await res.text().catch(() => '')).slice(0, 200).replace(/\s+/g, ' ');
-    throw new Error(`HTTP ${res.status} su ${safe(url)}${body ? ` — ${body}` : ''}`);
+    const msg = `HTTP ${res.status} su ${safe(url)}${body ? ` — ${body}` : ''}`;
+    throw res.status === 403 || res.status === 429 || res.status >= 500 ? temporaneo(msg) : new Error(msg);
   }
   return { text: await res.text(), headers: res.headers };
 }

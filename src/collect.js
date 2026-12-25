@@ -82,7 +82,7 @@ export async function run({ notify = true } = {}) {
       items.forEach(i => seenNow.set(i.key, i));
       status[src.name] = { ok: true, count: items.length, ms: Date.now() - t0 };
     } catch (e) {
-      status[src.name] = { ok: false, error: e.message };
+      status[src.name] = { ok: false, error: e.message, ...(e.temporaneo ? { temporaneo: true } : {}) };
     }
     problems[src.name] = checkSource(src.name, status[src.name], items, db.runs ?? []);
     // Una sorgente con 0 annunci o dati rotti non deve far sparire i suoi annunci dalla pagina.
@@ -102,7 +102,7 @@ export async function run({ notify = true } = {}) {
     }
   }
 
-  const { health, msgs: healthMsgs } = updateHealth(db.health, problems);
+  const { health, msgs: healthMsgs } = updateHealth(db.health, problems, status);
   if (healthMsgs.length) await send(healthMsgs.map(m => ({ ...m, tags: 'warning', priority: '5' })), { dry: !notify, log });
 
   // Unisci: i nuovi prendono firstSeen = ora; quelli spariti restano, segnati come non attivi,

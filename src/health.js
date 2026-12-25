@@ -1,6 +1,8 @@
 // Controllo di salute delle sorgenti: capisce quando un sito è cambiato e il lettore non funziona più.
 // Un problema va confermato per FAIL_RUNS giri di fila prima di notificare (evita falsi allarmi).
 export const FAIL_RUNS = 2;
+// Un sito che rifiuta o non risponde (errore "temporaneo" di http.js) si segnala solo se non si legge mai per tutto questo tempo.
+export const TEMP_HOURS = 12;
 
 export function checkSource(name, status, items, history) {
   if (!status?.ok) return `errore: ${status?.error ?? 'sconosciuto'}`;
@@ -22,20 +24,30 @@ export function checkSource(name, status, items, history) {
 }
 
 // Aggiorna lo stato e restituisce i messaggi da inviare (guasto confermato o ripristino).
-export function updateHealth(prevHealth = {}, problems) {
+// status[nome].temporaneo distingue "oggi non mi fa entrare" da "il sito è cambiato".
+export function updateHealth(prevHealth = {}, problems, status = {}, now = Date.now()) {
   const health = {};
   const msgs = [];
   for (const [name, problem] of Object.entries(problems)) {
     const p = prevHealth[name] ?? { fails: 0, alerted: false };
-    if (problem) {
-      const fails = p.fails + 1;
-      const alert = fails >= FAIL_RUNS && !p.alerted;
-      if (alert) msgs.push({ title: `⚠️ Lettore ${name} non funziona`, body: `${problem}\nProbabilmente il sito è cambiato: va aggiornato il lettore src/sources/${name}.js.`, url: '' });
-      health[name] = { fails, alerted: p.alerted || alert, problem, since: p.since ?? new Date().toISOString() };
-    } else {
+    if (!problem) {
       if (p.alerted) msgs.push({ title: `✅ Lettore ${name} di nuovo ok`, body: 'Il sito si legge di nuovo correttamente.', url: '' });
       health[name] = { fails: 0, alerted: false };
+      continue;
     }
+    const temporaneo = !!status[name]?.temporaneo;
+    const fails = p.fails + 1;
+    const veri = (p.veri ?? 0) + (temporaneo ? 0 : 1); // giri di fila rotti senza contare i rifiuti
+    const since = p.since ?? new Date(now).toISOString();
+    const ore = (now - Date.parse(since)) / 3600e3;
+    const alert = !p.alerted && (temporaneo ? ore >= TEMP_HOURS : veri >= FAIL_RUNS);
+    if (alert) {
+      const cosa = temporaneo ? `Non si legge da ${Math.round(ore)} ore: il sito rifiuta o non risponde.`
+        : /token/i.test(problem) ? 'Va rinnovato il token: le istruzioni sono nella pagina, tra le scadenze.'
+          : 'Probabilmente il sito è cambiato: va aggiornato il lettore.';
+      msgs.push({ title: `⚠️ Lettore ${name} non funziona`, body: `${problem}\n${cosa}`, url: '' });
+    }
+    health[name] = { fails, veri, alerted: p.alerted || alert, problem, since };
   }
   return { health, msgs };
 }
