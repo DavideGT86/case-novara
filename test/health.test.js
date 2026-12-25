@@ -41,4 +41,12 @@ test('http: 202, 403 e rete sono temporanei; 404 no', async t => {
   assert.equal(await prova(st(503)), true);
   assert.equal(await prova(async () => { throw new TypeError('fetch failed', { cause: { code: 'ETIMEDOUT' } }); }), true);
   assert.equal(await prova(st(404)), false);
+  const interrotta = new ReadableStream({ pull(c) { c.error(new Error('caduta')); } });
+  assert.equal(await prova(async () => new Response(interrotta)), true);
+});
+
+test('il consiglio di rinnovare il token solo per il token Instagram', () => {
+  const corpo = p => updateHealth(updateHealth({}, { x: p }).health, { x: p }).msgs[0].body;
+  assert.match(corpo('errore: token Instagram non valido o scaduto: rigeneralo'), /rinnovato il token/);
+  assert.match(corpo("errore: Unexpected token '<' is not valid JSON"), /sito è cambiato/);
 });

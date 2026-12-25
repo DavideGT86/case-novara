@@ -43,7 +43,7 @@ export function updateHealth(prevHealth = {}, problems, status = {}, now = Date.
     const alert = !p.alerted && (temporaneo ? ore >= TEMP_HOURS : veri >= FAIL_RUNS);
     if (alert) {
       const cosa = temporaneo ? `Non si legge da ${Math.round(ore)} ore: il sito rifiuta o non risponde.`
-        : /token/i.test(problem) ? 'Va rinnovato il token: le istruzioni sono nella pagina, tra le scadenze.'
+        : /token Instagram/i.test(problem) ? 'Va rinnovato il token: le istruzioni sono nella pagina, tra le scadenze.'
           : 'Probabilmente il sito è cambiato: va aggiornato il lettore.';
       msgs.push({ title: `⚠️ Lettore ${name} non funziona`, body: `${problem}\n${cosa}`, url: '' });
     }

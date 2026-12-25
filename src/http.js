@@ -64,7 +64,8 @@ export async function getText(url, init = {}, attempt = 1) {
     const msg = `HTTP ${res.status} su ${safe(url)}${body ? ` — ${body}` : ''}`;
     throw res.status === 403 || res.status === 429 || res.status >= 500 ? temporaneo(msg) : new Error(msg);
   }
-  return { text: await res.text(), headers: res.headers };
+  const text = await res.text().catch(e => { throw temporaneo(`risposta interrotta (${e.cause?.code || e.name}) su ${safe(url)}`); });
+  return { text, headers: res.headers };
 }
 
 export async function getJson(url, init = {}) {
